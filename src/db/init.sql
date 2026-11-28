@@ -27,6 +27,8 @@ BEGIN
         id VARCHAR(255) NOT NULL PRIMARY KEY,
         latitude DECIMAL(9,6) NOT NULL,
         longitude DECIMAL(9,6) NOT NULL,
+        grid_latitude DECIMAL(9,3) NOT NULL,
+        grid_longitude DECIMAL(9,3) NOT NULL,
         category_count INT NOT NULL,
         count INT NOT NULL,
         id_search INT NOT NULL,
