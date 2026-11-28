@@ -63,6 +63,22 @@ export function createPoiRepository() {
         );
 
         if (pois && pois.length > 0) {
+          // On les applatit les tags des POIs en une seule liste sous la forme d'un objet JSON tableau
+          const tagsJson = JSON.stringify(
+            pois.flatMap((poi) =>
+              Object.entries(poi.tags ?? {})
+                .filter(
+                  ([type, value]) =>
+                    type.length <= 64 && String(value).length <= 255,
+                )
+                .map(([type, value]) => ({
+                  poiId: `${poi.osmType}/${poi.osmId}`,
+                  type,
+                  value: String(value),
+                })),
+            ),
+          );
+
           // Convertir tous les POIs dans un objet JSON à insérer directement (au lieu d'une boucle for)
           // On donne à SQL Server tous les POIs d'un coup
           const poisJson = JSON.stringify(
@@ -139,6 +155,37 @@ export function createPoiRepository() {
           console.log(
             `${pois.length} POIs et liaisons enregistrés avec succès !`,
           );
+
+          const tagsRequest = new sql.Request(transaction);
+          tagsRequest.input("tags", sql.NVarChar(sql.MAX), tagsJson);
+
+          await tagsRequest.query(`
+              ;WITH src AS (
+                SELECT DISTINCT type, value
+                FROM OPENJSON(@tags) WITH (
+                  type  NVARCHAR(64)  '$.type',
+                  value NVARCHAR(255) '$.value'
+                )
+              )
+              INSERT INTO Tags (type, value)
+              SELECT type, value
+              FROM src
+              WHERE NOT EXISTS (
+                SELECT 1 FROM Tags t WHERE t.type = src.type AND t.value = src.value
+              );
+
+              INSERT INTO Tags_Pois (id_tag, id_poi)
+              SELECT t.id, j.poiId
+              FROM OPENJSON(@tags) WITH (
+                poiId VARCHAR(255)  '$.poiId',
+                type  NVARCHAR(64)  '$.type',
+                value NVARCHAR(255) '$.value'
+              ) j
+              JOIN Tags t ON t.type = j.type AND t.value = j.value
+              WHERE NOT EXISTS (
+                SELECT 1 FROM Tags_Pois tp WHERE tp.id_tag = t.id AND tp.id_poi = j.poiId
+              );
+          `);
         }
 
         await transaction.commit();
@@ -147,7 +194,10 @@ export function createPoiRepository() {
         try {
           await transaction.rollback();
         } catch {}
-        if (error.number === 2627 || error.number === 2601) return null;
+        if (error.number === 2627 || error.number === 2601) {
+          console.warn(error.message);
+          return null;
+        }
         throw error;
       }
     },
@@ -197,20 +247,20 @@ export function createPoiRepository() {
         request.input("searchId", sql.Int, searchId);
 
         const query = `
-            SELECT 
-                p.id, 
-                p.osm_id, 
-                p.osm_type, 
-                p.name, 
-                p.category, 
-                p.category_label, 
-                p.latitude, 
-                p.longitude, 
-                p.source, 
-                p.id_cluster 
-            FROM Pois p
-            JOIN Pois_Searches ps ON p.id = ps.id_poi
-            WHERE ps.id_search = @searchId`;
+          SELECT
+              p.id, p.osm_id, p.osm_type, p.name, p.category, p.category_label,
+              p.latitude, p.longitude, p.source, p.id_cluster,
+              (
+                SELECT t.type, t.value
+                FROM Tags_Pois tp
+                JOIN Tags t ON t.id = tp.id_tag
+                WHERE tp.id_poi = p.id
+                FOR JSON PATH
+              ) AS tags
+          FROM Pois p
+          JOIN Pois_Searches ps ON p.id = ps.id_poi
+          WHERE ps.id_search = @searchId
+        `;
 
         const result = await request.query(query);
 
@@ -224,7 +274,9 @@ export function createPoiRepository() {
           latitude: row.latitude,
           longitude: row.longitude,
           source: row.source,
-          tags: {},
+          tags: Object.fromEntries(
+            JSON.parse(row.tags ?? "[]").map((tag) => [tag.type, tag.value]),
+          ),
         }));
       } catch (error) {
         console.error("Erreur lors de la récupération des POIs :", error);
