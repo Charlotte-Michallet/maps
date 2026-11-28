@@ -76,8 +76,8 @@ IF OBJECT_ID('Tags', 'U') IS NULL
 BEGIN
     CREATE TABLE Tags(
         id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
-        type VARCHAR(64) NOT NULL,
-        value VARCHAR(64) NOT NULL,
+        type NVARCHAR(64) NOT NULL,
+        value NVARCHAR(255) NOT NULL,
         CONSTRAINT UQ_Tags_Type_Value
             UNIQUE (type, value)
     )
