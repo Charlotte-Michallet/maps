@@ -165,7 +165,7 @@ export function createPoiRepository() {
       }
     },
 
-    async findSearch(center, bounds, pois) {
+    async findSearch(center) {
       const latitude = center.latitude;
       const longitude = center.longitude;
       const key = geographyKey(latitude, longitude);
