@@ -1,5 +1,10 @@
 import { connectDB, pool } from "../src/db/connection.js";
 import * as repository from "../src/repositories/poiRepository.js";
+import { loadConfig } from "../src/config.js";
+import { createGeocodingService } from "../src/services/geocoding.js";
+import { createOsmProvider } from "../src/providers/osmProvider.js";
+import { calculateBoundingBox } from "../src/services/bounds.js";
+import { groupPois } from "../src/services/clusters.js";
 
 // L'objet fourni par la professeure
 const testSearch = {
@@ -82,6 +87,47 @@ async function runTestScript() {
 
     const poisAfterDuplicate = await poiRepo.findPois(idToTest);
     console.log("POI retrouvés après doublon :", poisAfterDuplicate.length);
+
+    console.log("Calcul des clusters sur une vraie adresse...");
+    const config = loadConfig();
+    const address = "79 Rue du Dauphiné, 69003 Lyon";
+
+    // 1. Mêmes coordonnées que l'application, donc même clé en base.
+    const center = await createGeocodingService(config).geocodeFirst(address);
+    console.log("Centre géocodé :", center);
+
+    // 2. Recherche déjà en base ?
+    let realSearch = await poiRepo.findSearch(center);
+
+    // 3. Sinon : OSM, puis enregistrement
+    if (!realSearch) {
+      console.log("Recherche absente de la base : appel à Overpass...");
+      const bounds = calculateBoundingBox(center.latitude, center.longitude);
+      const osmPois = await createOsmProvider(config).fetchPois({ bounds });
+      await poiRepo.saveSearch({ center, bounds, pois: osmPois });
+      realSearch = await poiRepo.findSearch(center);
+    }
+    console.log("Recherche utilisée : ID", realSearch.id);
+
+    // 4. Clusters SQL contre clusters JS sur les mêmes POI.
+    const sqlClusters = await poiRepo.findClusters(realSearch.id);
+    const realPois = await poiRepo.findPois(realSearch.id);
+    const jsClusters = groupPois(realPois);
+
+    console.log(`POIs : ${realPois.length}`);
+    console.log(
+      `Clusters SQL : ${sqlClusters.length}, clusters JS : ${jsClusters.length}`,
+    );
+
+    const sqlIds = sqlClusters.map((cluster) => cluster.id).sort();
+    const jsIds = jsClusters.map((cluster) => cluster.id).sort();
+    console.log(
+      JSON.stringify(sqlIds) === JSON.stringify(jsIds)
+        ? "Les clusters SQL et JS sont identiques."
+        : "Différence entre SQL et JS :",
+      JSON.stringify(sqlIds) === JSON.stringify(jsIds) ? "" : { sqlIds, jsIds },
+    );
+    console.log("Exemple de cluster SQL :", sqlClusters[0]);
   } catch (error) {
     console.error("Erreur dans le script de test :", error);
   } finally {

@@ -2,6 +2,7 @@ import { log } from "node:console";
 import { connectDB, pool } from "../db/connection.js";
 import sql from "mssql";
 import { AppError } from "../errors.js";
+import { CLUSTER_CATEGORY_THRESHOLD } from "../services/clusters.js";
 
 export function geographyKey(latitude, longitude) {
   let geoKey = "";
@@ -201,6 +202,7 @@ export function createPoiRepository() {
         throw error;
       }
     },
+
     async countPois() {
       try {
         const request = pool.request();
@@ -239,7 +241,6 @@ export function createPoiRepository() {
         throw error;
       }
     },
-    async findClusters(searchId) {},
 
     async findPois(searchId) {
       try {
@@ -283,6 +284,86 @@ export function createPoiRepository() {
         throw error;
       }
     },
-    async saveClusters(searchId, clusters) {},
+
+    async saveClusters(searchId, clusters) {
+      try {
+      } catch {}
+    },
+
+    async findClusters(searchId) {
+      try {
+        const request = pool.request();
+        request.input("searchId", sql.Int, searchId);
+
+        request.input("threshold", sql.Int, CLUSTER_CATEGORY_THRESHOLD);
+
+        const query = `
+          WITH poiCells AS (
+              SELECT
+                  p.id, 
+                  p.osm_type, 
+                  p.osm_id, 
+                  p.name, 
+                  p.category, 
+                  p.category_label,
+                  p.latitude, 
+                  p.longitude,
+                  cell.grid_lat, cell.grid_lon,
+                  CONCAT(cell.grid_lat, ':', cell.grid_lon) AS id_cluster
+              FROM Pois p
+              JOIN Pois_Searches ps ON ps.id_poi = p.id
+              CROSS APPLY (
+                  SELECT CAST(ROUND(p.latitude, 3) AS DECIMAL(9,3)) AS grid_lat,
+                        CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3)) AS grid_lon
+              ) AS cell
+              WHERE ps.id_search = @searchId
+          ),
+          cells AS (
+              SELECT
+                  id_cluster AS id, 
+                  grid_lat AS gridLatitude, 
+                  grid_lon AS gridLongitude,
+                  COUNT(DISTINCT category) AS categoryCount,
+                  COUNT(*) AS count,
+                  AVG(latitude) AS latitude,
+                  AVG(longitude) AS longitude
+              FROM poiCells
+              GROUP BY id_cluster, grid_lat, grid_lon
+              HAVING COUNT(DISTINCT category) >= @threshold
+          )
+          SELECT
+              c.*,
+              (
+                  SELECT 
+                    pc.id, 
+                    pc.osm_type AS osmType, 
+                    pc.osm_id AS osmId, 
+                    pc.name,
+                    pc.category, 
+                    pc.category_label AS categoryLabel,
+                    pc.latitude, pc.longitude
+                  FROM poiCells pc
+                  WHERE pc.id_cluster = c.id
+                  FOR JSON PATH
+              ) AS pois
+          FROM cells c
+          ORDER BY c.id;
+        `;
+
+        const result = await request.query(query);
+        console.log("Clusters calculés depuis la BDD!");
+        return result.recordset.map((row) => ({
+          ...row,
+          gridLatitude: Number(row.gridLatitude),
+          gridLongitude: Number(row.gridLongitude),
+          latitude: Number(row.latitude),
+          longitude: Number(row.longitude),
+          pois: JSON.parse(row.pois ?? "[]"),
+        }));
+      } catch (error) {
+        console.error("Erreur lors de la récupération des clusters :", error);
+        throw error;
+      }
+    },
   };
 }

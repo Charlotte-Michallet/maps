@@ -96,6 +96,7 @@ BEGIN
             FOREIGN KEY (id_tag) REFERENCES Tags(id)
     )
 END
+CREATE INDEX IX_Tags_Pois_Poi ON Tags_Pois (id_poi) INCLUDE (id_tag);
 GO
 
 IF OBJECT_ID('Pois_Searches', 'U') IS NULL
@@ -110,4 +111,5 @@ BEGIN
             FOREIGN KEY (id_poi) REFERENCES Pois(id)
     )
 END
+CREATE INDEX IX_Pois_Searches_Search ON Pois_Searches (id_search, id_poi);
 GO 
