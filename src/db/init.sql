@@ -11,7 +11,7 @@ BEGIN
         id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
         latitude DECIMAL(9,6) NOT NULL,
         longitude DECIMAL(9,6) NOT NULL,
-        label VARCHAR(64) not null,
+        label VARCHAR(255) not null,
         coordinates VARCHAR(255) NOT NULL UNIQUE,      
         north_bound DECIMAL(9,6) NOT NULL,
         south_bound DECIMAL(9,6) NOT NULL,
@@ -56,7 +56,8 @@ BEGIN
         id VARCHAR(255) NOT NULL PRIMARY KEY,
         osm_type VARCHAR(5) NOT NULL
             CHECK (osm_type IN ('way', 'node')),
-        osm_id INT NOT NULL,
+        osm_id BIGINT NOT NULL,
+        name VARCHAR(255) NOT NULL,
         category VARCHAR(64) NOT NULL,
         category_label VARCHAR(64) NOT NULL,
         latitude DECIMAL(9,6) NOT NULL,

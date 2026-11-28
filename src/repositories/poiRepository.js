@@ -3,178 +3,234 @@ import { connectDB, pool } from "../db/connection.js";
 import sql from "mssql";
 import { AppError } from "../errors.js";
 
-export async function geographyKey(latitude, longitude) {
-    let geoKey = "";
+export function geographyKey(latitude, longitude) {
+  let geoKey = "";
 
-    const latNorm = Number(latitude).toFixed(5);
-    const longNorm = Number(longitude).toFixed(5);
+  const latNorm = Number(latitude).toFixed(5);
+  const longNorm = Number(longitude).toFixed(5);
 
-    geoKey = latNorm + "_" + longNorm;
-    return geoKey;
+  geoKey = latNorm + "_" + longNorm;
+  return geoKey;
 }
 
 export function createPoiRepository() {
-    return {
-        async saveSearch({ center, bounds, pois }) {
-            const transaction = new sql.Transaction(pool);
+  return {
+    async saveSearch({ center, bounds, pois }) {
+      const transaction = new sql.Transaction(pool);
 
-            try {
-                await transaction.begin();
-                const latitude = center.latitude;
-                const longitude = center.longitude;
-                const label = center.label || "Recherche GPS";
-                const north = bounds.north;
-                const east = bounds.east;
-                const south = bounds.south;
-                const west = bounds.west;
+      try {
+        await transaction.begin();
+        const latitude = center.latitude;
+        const longitude = center.longitude;
+        const label = center.label || "Recherche GPS";
+        const north = bounds.north;
+        const east = bounds.east;
+        const south = bounds.south;
+        const west = bounds.west;
 
-                const searchKey = await geographyKey(latitude, longitude);
+        const searchKey = geographyKey(latitude, longitude);
 
-                // const request = pool.request();
-                const request = new sql.Request(transaction);
+        // const request = pool.request();
+        const request = new sql.Request(transaction);
 
-                request.input("lat", sql.Decimal(9, 6), latitude);
-                request.input("long", sql.Decimal(9, 6), longitude);
-                request.input("label", sql.VarChar(64), label);
-                request.input("key", sql.VarChar(255), searchKey);
-                request.input("north", sql.Decimal(9, 6), north);
-                request.input("east", sql.Decimal(9, 6), east);
-                request.input("south", sql.Decimal(9, 6), south);
-                request.input("west", sql.Decimal(9, 6), west);
+        request.input("lat", sql.Decimal(9, 6), latitude);
+        request.input("long", sql.Decimal(9, 6), longitude);
+        request.input("label", sql.VarChar(255), label);
+        request.input("key", sql.VarChar(255), searchKey);
+        request.input("north", sql.Decimal(9, 6), north);
+        request.input("east", sql.Decimal(9, 6), east);
+        request.input("south", sql.Decimal(9, 6), south);
+        request.input("west", sql.Decimal(9, 6), west);
 
-                const searchQuery = `INSERT INTO Searches (latitude, longitude, label, coordinates, north_bound, south_bound, east_bound, west_bound) VALUES (@lat, @long, @label, @key, @north, @east, @south, @west) SELECT SCOPE_IDENTITY() AS searchId`;
+        const searchQuery = `
+            INSERT INTO Searches (
+                latitude, 
+                longitude, 
+                label, 
+                coordinates, 
+                north_bound, 
+                south_bound, 
+                east_bound, 
+                west_bound
+            ) 
+            VALUES (@lat, @long, @label, @key, @north, @east, @south, @west) 
+            SELECT SCOPE_IDENTITY() AS searchId`;
 
-                const resultSearch = await request.query(searchQuery);
-                const searchId = resultSearch.recordset[0].searchId;
-                console.log(
-                    `Recherche enregistrée avec succès! (ID : ${searchId}, Clé : ${searchKey})`,
-                );
+        const resultSearch = await request.query(searchQuery);
+        const searchId = resultSearch.recordset[0].searchId;
+        console.log(
+          `Recherche enregistrée avec succès! (ID : ${searchId}, Clé : ${searchKey})`,
+        );
 
-                if (pois && pois.length > 0) {
-                    for (let poi of pois) {
-                        const poiRequest = new sql.Request(transaction);
-                        const poiKey = `${poi.osmType}/${poi.osmId}`;
+        if (pois && pois.length > 0) {
+          // Convertir tous les POIs dans un objet JSON à insérer directement (au lieu d'une boucle for)
+          // On donne à SQL Server tous les POIs d'un coup
+          const poisJson = JSON.stringify(
+            pois.map((poi) => ({
+              id: `${poi.osmType}/${poi.osmId}`,
+              osmType: poi.osmType,
+              osmId: poi.osmId,
+              name: poi.name,
+              category: poi.category,
+              categoryLabel: poi.categoryLabel,
+              latitude: poi.latitude,
+              longitude: poi.longitude,
+              source: poi.source ?? null,
+            })),
+          );
 
-                        poiRequest.input("id", sql.VarChar(255), poiKey);
-                        poiRequest.input(
-                            "osm_type",
-                            sql.VarChar(5),
-                            poi.osmType,
-                        );
-                        poiRequest.input("osm_id", sql.Int, poi.osmId);
-                        poiRequest.input(
-                            "category",
-                            sql.VarChar(64),
-                            poi.category,
-                        );
-                        poiRequest.input(
-                            "category_label",
-                            sql.VarChar(64),
-                            poi.categoryLabel,
-                        );
-                        poiRequest.input(
-                            "lat",
-                            sql.Decimal(9, 6),
-                            poi.latitude,
-                        );
-                        poiRequest.input(
-                            "long",
-                            sql.Decimal(9, 6),
-                            poi.longitude,
-                        );
-                        poiRequest.input(
-                            "source",
-                            sql.VarChar(64),
-                            poi.source || null,
-                        );
-                        poiRequest.input(
-                            "id_cluster",
-                            sql.VarChar(255),
-                            poi.idCluster || null,
-                        );
+          const poisRequest = new sql.Request(transaction);
+          poisRequest.input("pois", sql.NVarChar(sql.MAX), poisJson);
+          poisRequest.input("searchId", sql.Int, searchId);
 
-                        const querypoi = `IF NOT EXISTS (SELECT 1 FROM POIS WHERE id = @id) BEGIN INSERT INTO Pois (id, osm_type, osm_id, category, category_label, latitude, longitude, source, id_cluster) VALUES (@id, @osm_type, @osm_id, @category, @category_label, @lat, @long, @source, @id_cluster) END`;
+          // On utilise OPENJSON de SQL Server pour traiter le JSON reçu
+          // OPENJSON convertit un objet JSON en lignes : 1 ligne par objet
+          // On définit quelles colonnes des lignes construire et avec quelles valeur par objet du JSON
+          // e.g. dans : id VARCHAR(255) '$.id', id est le nom de la colonne, VARCHAR(255) le type de la colonne et '$.id' est la clé id de l'objet d'un POI dans le JSON
+          // Enfin, on insert toutes les lignes de OPENJSON dans Pois
+          // Puis, on fait la même chose avec Pois_Searches mais on a besoin que de récupérer l'id de chaque POI
+          await poisRequest.query(`
+            ;WITH src AS (
+            SELECT * FROM OPENJSON(@pois) WITH (
+                    id             VARCHAR(255) '$.id',
+                    osm_type       VARCHAR(5)   '$.osmType',
+                    osm_id         BIGINT       '$.osmId',
+                    name           VARCHAR(255) '$.name',
+                    category       VARCHAR(64)  '$.category',
+                    category_label VARCHAR(64)  '$.categoryLabel',
+                    latitude       DECIMAL(9,6) '$.latitude',
+                    longitude      DECIMAL(9,6) '$.longitude',
+                    source         VARCHAR(64)  '$.source'
+                )
+            )
+            INSERT INTO Pois (
+                id, 
+                osm_type, 
+                osm_id, 
+                name, 
+                category, 
+                category_label, 
+                latitude, 
+                longitude, 
+                source
+            )
+            SELECT 
+                id, 
+                osm_type, 
+                osm_id, 
+                name, 
+                category, 
+                category_label, 
+                latitude, 
+                longitude, 
+                source
+            FROM src
+            WHERE NOT EXISTS (
+                SELECT 1 
+                FROM Pois p 
+                WHERE p.id = src.id
+            );
 
-                        await poiRequest.query(querypoi);
-                        console.log(`Poi enregistrée avec succès!)`);
+            INSERT INTO Pois_Searches (id_poi, id_search)
+            SELECT j.id, @searchId
+            FROM OPENJSON(@pois) WITH (id VARCHAR(255) '$.id') j;
+          `);
 
-                        const jonctionRequest = new sql.Request(transaction);
-                        jonctionRequest.input(
-                            "id_poi",
-                            sql.VarChar(255),
-                            poiKey,
-                        );
-                        jonctionRequest.input("id_search", sql.Int, searchId);
+          console.log(
+            `${pois.length} POIs et liaisons enregistrés avec succès !`,
+          );
+        }
 
-                        const queryJonction = `
-                        IF NOT EXISTS (SELECT 1 FROM Pois_Searches WHERE id_poi = @id_poi AND id_search = @id_search)
-                        BEGIN
-                            INSERT INTO Pois_Searches (id_poi, id_search) VALUES (@id_poi, @id_search)
-                        END`;
+        await transaction.commit();
+        return searchId;
+      } catch (error) {
+        try {
+          await transaction.rollback();
+        } catch {}
+        if (error.number === 2627 || error.number === 2601) return null;
+        throw error;
+      }
+    },
+    async countPois() {
+      try {
+        const request = pool.request();
+        const result = await request.query(
+          "SELECT COUNT(*) AS total FROM Pois",
+        );
 
-                        await jonctionRequest.query(queryJonction);
-                    }
-                    console.log(
-                        `${pois.length} POIs et liaisons enregistrés avec succès !`,
-                    );
-                }
+        return result.recordset[0].total;
+      } catch (error) {
+        console.error("Erreur lors du comptage des POIs :", error);
+        throw error;
+      }
+    },
 
-                await transaction.commit();
-                return searchId;
-            } catch (error) {
-                try {
-                    await transaction.rollback();
-                } catch (rbErr) {}
+    async findSearch(center, bounds, pois) {
+      const latitude = center.latitude;
+      const longitude = center.longitude;
+      const key = geographyKey(latitude, longitude);
+      try {
+        const request = pool.request();
+        request.input("key", sql.VarChar(255), key);
 
-                if (error.number === 2627 || error.number === 2601) {
-                    console.log(
-                        "Cette zone géographique existe déjà dans le dépôt.",
-                    );
-                } else {
-                    console.error(
-                        "Erreur lors de l'enregistrement en base :",
-                        error,
-                    );
-                }
-            }
-        },
-        async countPois() {
-            try {
-                const request = pool.request();
-                const result = await request.query(
-                    "SELECT COUNT(*) AS total FROM Pois",
-                );
+        const query = `
+            SELECT *
+            FROM Searches
+            WHERE coordinates = @key;
+        `;
 
-                return result.recordset[0].total;
-            } catch (error) {
-                console.error("Erreur lors du comptage des POIs :", error);
-                throw error;
-            }
-        },
-        async findSearch(center, bounds, pois) {},
-        async findClusters(searchId) {},
+        const result = await request.query(query);
+        return result.recordset[0] ?? null;
+      } catch (error) {
+        console.error(
+          "Erreur lors de la récupération de la recherche :",
+          error,
+        );
+        throw error;
+      }
+    },
+    async findClusters(searchId) {},
 
-        async findPois(searchId) {
-            try {
-                const request = pool.request();
-                request.input("searchId", sql.Int, searchId);
+    async findPois(searchId) {
+      try {
+        const request = pool.request();
+        request.input("searchId", sql.Int, searchId);
 
-                const query = `SELECT p.id, p.osm_id, p.osm_type, p.category, p.category_label, p.latitude, p.longitude, p.source, p.id_cluster 
-                    FROM Pois p
-                    JOIN Pois_Searches ps ON p.id = ps.id_poi
-                    WHERE ps.id_search = @searchId`;
+        const query = `
+            SELECT 
+                p.id, 
+                p.osm_id, 
+                p.osm_type, 
+                p.name, 
+                p.category, 
+                p.category_label, 
+                p.latitude, 
+                p.longitude, 
+                p.source, 
+                p.id_cluster 
+            FROM Pois p
+            JOIN Pois_Searches ps ON p.id = ps.id_poi
+            WHERE ps.id_search = @searchId`;
 
-                const result = await request.query(query);
+        const result = await request.query(query);
 
-                return result.recordset;
-            } catch (error) {
-                console.error(
-                    "Erreur lors de la récupération des POIs :",
-                    error,
-                );
-                throw error;
-            }
-        },
-        async saveClusters(searchId, clusters) {},
-    };
+        return result.recordset.map((row) => ({
+          id: row.id,
+          osmType: row.osm_type,
+          osmId: Number(row.osm_id),
+          name: row.name,
+          category: row.category,
+          categoryLabel: row.category_label,
+          latitude: row.latitude,
+          longitude: row.longitude,
+          source: row.source,
+          tags: {},
+        }));
+      } catch (error) {
+        console.error("Erreur lors de la récupération des POIs :", error);
+        throw error;
+      }
+    },
+    async saveClusters(searchId, clusters) {},
+  };
 }
