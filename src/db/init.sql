@@ -25,27 +25,17 @@ GO
 IF OBJECT_ID('Clusters', 'U') IS NULL
 BEGIN
     CREATE TABLE Clusters(
-        id VARCHAR(255) NOT NULL PRIMARY KEY,
+        id VARCHAR(255) NOT NULL,
         latitude DECIMAL(9,6) NOT NULL,
         longitude DECIMAL(9,6) NOT NULL,
         grid_latitude DECIMAL(9,3) NOT NULL,
         grid_longitude DECIMAL(9,3) NOT NULL,
         category_count INT NOT NULL,
-        count INT NOT NULL
-    )
-END
-GO
-
-IF OBJECT_ID('Clusters_Searches', 'U') IS NULL
-BEGIN
-    CREATE TABLE Clusters_Searches(
-        id_cluster VARCHAR(255) NOT NULL,
+        count INT NOT NULL,
         id_search INT NOT NULL,
-        CONSTRAINT FK_Clusters_Searches_Clusters_id
-            FOREIGN KEY (id_cluster) REFERENCES Clusters(id),
-        CONSTRAINT FK_Clusters_Searches_Searches_id
+        CONSTRAINT FK_Clusters_Searches_id
             FOREIGN KEY (id_search) REFERENCES Searches(id),
-        CONSTRAINT PK_Clusters_Searches PRIMARY KEY CLUSTERED (id_search, id_cluster)
+        CONSTRAINT PK_Clusters PRIMARY KEY CLUSTERED (id_search, id)
     )
 END
 GO
@@ -63,9 +53,6 @@ BEGIN
         latitude DECIMAL(9,6) NOT NULL,
         longitude DECIMAL(9,6) NOT NULL,
         source VARCHAR(64),
-        id_cluster VARCHAR(255),
-        CONSTRAINT FK_Pois_Clusters_id
-            FOREIGN KEY (id_cluster) REFERENCES Clusters(id),
         CONSTRAINT UQ_Pois_OsmType_OsmId
             UNIQUE(osm_type, osm_id)
     );
