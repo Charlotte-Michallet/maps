@@ -65,6 +65,8 @@ async function withServer(action) {
     findPois: async () => [],
     saveSearch: async () => null,
     findClusters: async () => undefined,
+    findSavedClusters: async () => undefined,
+    saveClusters: async () => null,
   };
   const server = createApp(config, { fetchImpl, mockRepository }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
