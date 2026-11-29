@@ -378,14 +378,18 @@ export function createPoiRepository() {
                 p.category_label AS categoryLabel,
                 p.latitude, p.longitude
               FROM Pois p
-              WHERE p.id_search = @searchId
+              JOIN Pois_Searches ps ON ps.id_poi = p.id
+              WHERE ps.id_search = @searchId
+              AND CAST(ROUND(p.latitude, 3)  AS DECIMAL(9,3)) = c.grid_latitude
+              AND CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3)) = c.grid_longitude
               FOR JSON PATH
             ) AS pois
           FROM Clusters c
           WHERE c.id_search = @searchId
+          ORDER BY c.id;
         `;
 
-        const result = await request.Request(query);
+        const result = await request.query(query);
         return result.recordset.map((row) => ({
           ...row,
           gridLatitude: Number(row.gridLatitude),
