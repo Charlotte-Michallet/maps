@@ -67,6 +67,7 @@ async function withServer(action) {
     findClusters: async () => undefined,
     findSavedClusters: async () => undefined,
     saveClusters: async () => null,
+    refreshClusters: async () => null,
   };
   const server = createApp(config, { fetchImpl, mockRepository }).listen(0);
   await new Promise((resolve) => server.once("listening", resolve));
