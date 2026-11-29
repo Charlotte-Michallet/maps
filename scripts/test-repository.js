@@ -167,10 +167,11 @@ async function runTestScript() {
       "Tentative de nouvelle sauvegarde de clusters sur la même adresse...",
     );
     await poiRepo.saveClusters(realSearch.id);
+    const storedAfterResave = await poiRepo.findSavedClusters(realSearch.id);
     console.log(
-      sqlStoredInfos.length === savedClustersNumber
+      storedAfterResave.length === savedClustersNumber
         ? "Pas de doublons : le recalcul a remplacé les clusters."
-        : `Doublons ou clusters manquants : ${sqlStoredInfos.length} en base pour ${savedClustersNumber} attendus.`,
+        : `Doublons ou clusters manquants : ${storedAfterResave.length} en base pour ${savedClustersNumber} attendus.`,
     );
   } catch (error) {
     console.error("Erreur dans le script de test :", error);
