@@ -256,7 +256,7 @@ export function createPoiRepository() {
         const query = `
           SELECT
               p.id, p.osm_id, p.osm_type, p.name, p.category, p.category_label,
-              p.latitude, p.longitude, p.source, p.id_cluster,
+              p.latitude, p.longitude, p.source,
               (
                 SELECT t.type, t.value
                 FROM Tags_Pois tp
@@ -291,38 +291,31 @@ export function createPoiRepository() {
       }
     },
 
-    async saveClusters(searchId, clusters) {
+    async saveClusters(searchId) {
       const transaction = new sql.Transaction(pool);
       try {
         await transaction.begin();
 
-        const clustersJson = JSON.stringify(
-          clusters.map((cluster) => ({
-            id: cluster.id,
-            latitude: cluster.latitude,
-            longitude: cluster.longitude,
-            gridLatitude: cluster.gridLatitude,
-            gridLongitude: cluster.gridLongitude,
-            categoryCount: cluster.categoryCount,
-            count: cluster.count,
-          })),
-        );
-
         const request = new sql.Request(transaction);
         request.input("searchId", sql.Int, searchId);
-        request.input("clusters", sql.NVarChar(sql.MAX), clustersJson);
+        request.input("threshold", sql.Int, CLUSTER_CATEGORY_THRESHOLD);
 
-        await request.query(`
-          ;WITH src AS (
-          SELECT * FROM OPENJSON(@clusters) WITH (
-              id             VARCHAR(255) '$.id',
-              latitude       DECIMAL(9,6) '$.latitude',
-              longitude      DECIMAL(9,6) '$.longitude',
-              grid_latitude  DECIMAL(9,3) '$.gridLatitude',
-              grid_longitude DECIMAL(9,3) '$.gridLongitude',
-              category_count INT          '$.categoryCount',
-              count          INT          '$.count'
-            )
+        const result = await request.query(`
+          DELETE FROM Clusters WHERE id_search = @searchId;
+          WITH poiCells AS (
+              SELECT
+                  p.category, 
+                  p.latitude, 
+                  p.longitude,
+                  cell.grid_lat, cell.grid_lon,
+                  CONCAT(cell.grid_lat, ':', cell.grid_lon) AS id_cluster
+              FROM Pois p
+              JOIN Pois_Searches ps ON ps.id_poi = p.id
+              CROSS APPLY (
+                  SELECT CAST(ROUND(p.latitude, 3) AS DECIMAL(9,3)) AS grid_lat,
+                        CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3)) AS grid_lon
+              ) AS cell
+              WHERE ps.id_search = @searchId
           )
           INSERT INTO Clusters (
             id, 
@@ -331,39 +324,28 @@ export function createPoiRepository() {
             grid_latitude, 
             grid_longitude, 
             category_count, 
-            count
+            count,
+            id_search
           )
-          SELECT 
-            id, 
-            latitude, 
-            longitude, 
-            grid_latitude, 
-            grid_longitude, 
-            category_count, 
-            count
-          FROM src
-          WHERE NOT EXISTS (
-            SELECT 1 
-            FROM Clusters c 
-            WHERE c.id = src.id
-          );
-
-          INSERT INTO Clusters_Searches (id_cluster, id_search)
-          SELECT j.id, @searchId
-          FROM OPENJSON(@clusters) WITH (id VARCHAR(255) '$.id') j
-          WHERE NOT EXISTS (
-            SELECT 1
-            FROM Clusters_Searches cs
-            WHERE cs.id_search = @searchId
-            AND cs.id_cluster = j.id
-          );
+          SELECT
+              id_cluster AS id, 
+              AVG(latitude) AS latitude,
+              AVG(longitude) AS longitude,
+              grid_lat AS grid_latitude, 
+              grid_lon AS grid_longitude,
+              COUNT(DISTINCT category) AS category_count,
+              COUNT(*) AS count,
+              @searchId
+          FROM poiCells
+          GROUP BY id_cluster, grid_lat, grid_lon
+          HAVING COUNT(DISTINCT category) >= @threshold;
         `);
         console.log(
-          `${clusters.length} Clusters et liaisons enregistrés avec succès !`,
+          `${result.rowsAffected.at(-1)} Clusters de la recherche ${searchId} enregistrés avec succès !`,
         );
 
         await transaction.commit();
-        return searchId;
+        return result.rowsAffected.at(-1);
       } catch (error) {
         try {
           await transaction.rollback();
