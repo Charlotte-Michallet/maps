@@ -43,6 +43,12 @@ const testSearch = {
   ],
 };
 
+function clusterSummary(clusters) {
+  return clusters
+    .map(({ id, count, categoryCount }) => ({ id, count, categoryCount }))
+    .sort((a, b) => a.id.localeCompare(b.id));
+}
+
 async function runTestScript() {
   try {
     await connectDB();
@@ -110,24 +116,62 @@ async function runTestScript() {
     console.log("Recherche utilisée : ID", realSearch.id);
 
     // 4. Clusters SQL contre clusters JS sur les mêmes POI.
-    const sqlClusters = await poiRepo.findClusters(realSearch.id);
     const realPois = await poiRepo.findPois(realSearch.id);
-    const jsClusters = groupPois(realPois);
-
     console.log(`POIs : ${realPois.length}`);
+
+    const sqlCalculatedClusters = await poiRepo.findClusters(realSearch.id);
+
+    const sqlCalculatedInfos = clusterSummary(sqlCalculatedClusters);
+    const jsInfos = clusterSummary(groupPois(realPois));
+
     console.log(
-      `Clusters SQL : ${sqlClusters.length}, clusters JS : ${jsClusters.length}`,
+      `Clusters SQL calculés à la volée : ${sqlCalculatedInfos.length}, clusters JS : ${jsInfos.length}`,
     );
 
-    const sqlIds = sqlClusters.map((cluster) => cluster.id).sort();
-    const jsIds = jsClusters.map((cluster) => cluster.id).sort();
     console.log(
-      JSON.stringify(sqlIds) === JSON.stringify(jsIds)
-        ? "Les clusters SQL et JS sont identiques."
+      JSON.stringify(sqlCalculatedInfos) === JSON.stringify(jsInfos)
+        ? "Les clusters SQL calculés à la volée et JS sont identiques."
         : "Différence entre SQL et JS :",
-      JSON.stringify(sqlIds) === JSON.stringify(jsIds) ? "" : { sqlIds, jsIds },
+      JSON.stringify(sqlCalculatedInfos) === JSON.stringify(jsInfos)
+        ? ""
+        : { sqlCalculated: sqlCalculatedInfos, js: jsInfos },
     );
-    console.log("Exemple de cluster SQL :", sqlClusters[0]);
+    console.log("Exemple de cluster SQL calculés :", sqlCalculatedClusters[0]);
+
+    console.log(
+      "Sauvegarde des clusters avec la vraie adresse (79 rue du Dauphiné déjà enregistrée précédemment) via le repository...",
+    );
+    const savedClustersNumber = await poiRepo.saveClusters(realSearch.id);
+    console.log(
+      `${savedClustersNumber} Clusters enregistrés avec succès dans la zone du 79 rue du Dauphiné`,
+    );
+
+    console.log(
+      "Récupération des clusters enregistrés en base pour 79 rue du Dauphiné et comparatif avec la récupération SQL calculé à la volée...",
+    );
+
+    const sqlStoredInfos = clusterSummary(
+      await poiRepo.findSavedClusters(realSearch.id),
+    );
+    console.log(`Clusters SQL stockés : ${sqlStoredInfos.length}`);
+    console.log(
+      JSON.stringify(sqlStoredInfos) === JSON.stringify(sqlCalculatedInfos)
+        ? "Les clusters SQL stockés et les clusters SQL calculés à la volée sont identiques."
+        : "Différence entre SQL stocké et SQL calculé :",
+      JSON.stringify(sqlStoredInfos) === JSON.stringify(sqlCalculatedInfos)
+        ? ""
+        : { sqlStored: sqlStoredInfos, sqlCalculated: sqlCalculatedInfos },
+    );
+
+    console.log(
+      "Tentative de nouvelle sauvegarde de clusters sur la même adresse...",
+    );
+    await poiRepo.saveClusters(realSearch.id);
+    console.log(
+      sqlStoredInfos.length === savedClustersNumber
+        ? "Pas de doublons : le recalcul a remplacé les clusters."
+        : `Doublons ou clusters manquants : ${sqlStoredInfos.length} en base pour ${savedClustersNumber} attendus.`,
+    );
   } catch (error) {
     console.error("Erreur dans le script de test :", error);
   } finally {
