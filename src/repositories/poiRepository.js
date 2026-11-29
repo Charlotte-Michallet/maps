@@ -354,6 +354,52 @@ export function createPoiRepository() {
       }
     },
 
+    async findSavedClusters(searchId) {
+      try {
+        const request = pool.request();
+        request.input("searchId", sql.Int, searchId);
+
+        const query = `
+          SELECT
+            c.id,
+            c.latitude,
+            c.longitude,
+            c.grid_latitude AS gridLatitude,
+            c.grid_longitude AS gridLongitude,
+            c.category_count AS categoryCount,
+            c.count,
+            (
+              SELECT 
+                p.id, 
+                p.osm_type AS osmType, 
+                p.osm_id AS osmId, 
+                p.name,
+                p.category, 
+                p.category_label AS categoryLabel,
+                p.latitude, p.longitude
+              FROM Pois p
+              WHERE p.id_search = @searchId
+              FOR JSON PATH
+            ) AS pois
+          FROM Clusters c
+          WHERE c.id_search = @searchId
+        `;
+
+        const result = await request.Request(query);
+        return result.recordset.map((row) => ({
+          ...row,
+          gridLatitude: Number(row.gridLatitude),
+          gridLongitude: Number(row.gridLongitude),
+          latitude: Number(row.latitude),
+          longitude: Number(row.longitude),
+          pois: JSON.parse(row.pois ?? "[]"),
+        }));
+      } catch (error) {
+        console.error("Erreur lors de la récupération des clusters :", error);
+        throw error;
+      }
+    },
+
     async findClusters(searchId) {
       try {
         const request = pool.request();
@@ -415,7 +461,6 @@ export function createPoiRepository() {
         `;
 
         const result = await request.query(query);
-        console.log("Clusters calculés depuis la BDD!");
         return result.recordset.map((row) => ({
           ...row,
           gridLatitude: Number(row.gridLatitude),
