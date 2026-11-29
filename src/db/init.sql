@@ -17,6 +17,8 @@ BEGIN
         south_bound DECIMAL(9,6) NOT NULL,
         east_bound DECIMAL(9,6) NOT NULL,
         west_bound DECIMAL(9,6) NOT NULL,
+        status VARCHAR(10) NOT NULL DEFAULT 'EN_COURS'
+            CHECK (status IN ('EN_COURS', 'TERMINE')),
         CONSTRAINT UQ_Searches_Coordinates UNIQUE (coordinates)
     );
 END
@@ -98,3 +100,71 @@ BEGIN
     )
 END
 GO 
+
+CREATE OR ALTER TRIGGER TR_Searches_ImportTermine
+ON Searches
+AFTER UPDATE
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    -- Les recherches dont le statut vient de passer à 'TERMINE'
+
+    -- On crée une variable table qui ne contient qu'une colonne id
+    DECLARE @termine TABLE (id INT PRIMARY KEY);
+
+    -- On met dans la table les recherche qui n'étaient pas sur TERMINE 
+    -- avant modification, et qui viennent de passer sur TERMINE après modification
+    INSERT INTO @termine (id)
+    SELECT i.id
+    -- inserted = l'état après modification = les lignes search après l'update
+    FROM inserted i
+    -- deleted = l'état avant modification = les lignes search avant l'update
+    JOIN deleted d ON d.id = i.id
+    WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
+
+    -- 1. Supprimer leurs anciens clusters
+    DELETE c
+    FROM Clusters c
+    JOIN @termine t ON t.id = c.id_search;
+
+    -- 2. Recalculer et insérer (la requête de saveClusters)
+    WITH poiCells AS (
+        SELECT
+            ps.id_search,
+            p.category, p.latitude, p.longitude,
+            cell.grid_lat, cell.grid_lon,
+            CONCAT(cell.grid_lat, ':', cell.grid_lon) AS id_cluster
+        FROM Pois p
+        JOIN Pois_Searches ps ON ps.id_poi = p.id
+        JOIN @termine t ON t.id = ps.id_search
+        CROSS APPLY (
+            SELECT CAST(ROUND(p.latitude, 3) AS DECIMAL(9,3)) AS grid_lat,
+                   CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3)) AS grid_lon
+        ) AS cell
+    )
+    INSERT INTO Clusters (
+        id, 
+        latitude, 
+        longitude, 
+        grid_latitude, 
+        grid_longitude,
+        category_count, 
+        count, 
+        id_search
+    )
+    SELECT
+        id_cluster, 
+        AVG(latitude), 
+        AVG(longitude), 
+        grid_lat, 
+        grid_lon,
+        COUNT(DISTINCT category), 
+        COUNT(*), id_search
+    FROM poiCells
+    GROUP BY id_search, id_cluster, grid_lat, grid_lon
+    -- Le seuil de catégories de POI différentes pour regrouper en cluster est de 3, 
+    -- écrit en dur
+    HAVING COUNT(DISTINCT category) >= 3;
+END
+GO
