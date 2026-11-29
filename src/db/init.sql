@@ -12,11 +12,12 @@ BEGIN
         latitude DECIMAL(9,6) NOT NULL,
         longitude DECIMAL(9,6) NOT NULL,
         label VARCHAR(255) not null,
-        coordinates VARCHAR(255) NOT NULL UNIQUE,      
+        coordinates VARCHAR(255) NOT NULL,      
         north_bound DECIMAL(9,6) NOT NULL,
         south_bound DECIMAL(9,6) NOT NULL,
         east_bound DECIMAL(9,6) NOT NULL,
-        west_bound DECIMAL(9,6) NOT NULL
+        west_bound DECIMAL(9,6) NOT NULL,
+        CONSTRAINT UQ_Searches_Coordinates UNIQUE (coordinates)
     );
 END
 GO
@@ -30,10 +31,7 @@ BEGIN
         grid_latitude DECIMAL(9,3) NOT NULL,
         grid_longitude DECIMAL(9,3) NOT NULL,
         category_count INT NOT NULL,
-        count INT NOT NULL,
-        id_search INT NOT NULL,
-        CONSTRAINT FK_Clusters_Searches_id
-            FOREIGN KEY (id_search) REFERENCES Searches(id)
+        count INT NOT NULL
     )
 END
 GO
@@ -41,13 +39,13 @@ GO
 IF OBJECT_ID('Clusters_Searches', 'U') IS NULL
 BEGIN
     CREATE TABLE Clusters_Searches(
-        id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
         id_cluster VARCHAR(255) NOT NULL,
         id_search INT NOT NULL,
         CONSTRAINT FK_Clusters_Searches_Clusters_id
             FOREIGN KEY (id_cluster) REFERENCES Clusters(id),
         CONSTRAINT FK_Clusters_Searches_Searches_id
-            FOREIGN KEY (id_search) REFERENCES Searches(id)
+            FOREIGN KEY (id_search) REFERENCES Searches(id),
+        CONSTRAINT PK_Clusters_Searches PRIMARY KEY CLUSTERED (id_search, id_cluster)
     )
 END
 GO
@@ -89,29 +87,27 @@ GO
 IF OBJECT_ID('Tags_Pois', 'U') IS NULL
 BEGIN
     CREATE TABLE Tags_Pois(
-        id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
         id_tag INT NOT NULL,
         id_poi VARCHAR(255) NOT NULL,
         CONSTRAINT FK_Tags_Pois_Pois_id
             FOREIGN KEY (id_poi) REFERENCES Pois(id),
         CONSTRAINT FK_Tags_Pois_Tags_id
-            FOREIGN KEY (id_tag) REFERENCES Tags(id)
+            FOREIGN KEY (id_tag) REFERENCES Tags(id),
+        CONSTRAINT PK_Tags_Pois PRIMARY KEY CLUSTERED (id_poi, id_tag)
     )
 END
-CREATE INDEX IX_Tags_Pois_Poi ON Tags_Pois (id_poi) INCLUDE (id_tag);
 GO
 
 IF OBJECT_ID('Pois_Searches', 'U') IS NULL
 BEGIN
     CREATE TABLE Pois_Searches(
-        id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
         id_poi VARCHAR(255) NOT NULL,
         id_search INT NOT NULL,
         CONSTRAINT FK_Pois_Searches_Searches_id 
             FOREIGN KEY (id_search) REFERENCES Searches(id),
         CONSTRAINT FK_Pois_Searches_Pois_id 
-            FOREIGN KEY (id_poi) REFERENCES Pois(id)
+            FOREIGN KEY (id_poi) REFERENCES Pois(id),
+        CONSTRAINT PK_Pois_Searches PRIMARY KEY CLUSTERED (id_search, id_poi)
     )
 END
-CREATE INDEX IX_Pois_Searches_Search ON Pois_Searches (id_search, id_poi);
 GO 
