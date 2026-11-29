@@ -195,6 +195,14 @@ export function createPoiRepository() {
           `);
         }
 
+        const statusRequest = new sql.Request(transaction);
+        statusRequest.input("searchId", sql.Int, searchId);
+        await statusRequest.query(`
+          UPDATE Searches 
+          SET status = 'TERMINE' 
+          WHERE id = @searchId;
+        `);
+
         await transaction.commit();
         return searchId;
       } catch (error) {
@@ -291,6 +299,9 @@ export function createPoiRepository() {
       }
     },
 
+    // Approche alternative du TP (§6.2) : calcul des clusters déclenché depuis Node.js.
+    // Non utilisée par l'application : le calcul est fait par le trigger
+    // TR_Searches_ImportTermine (init.sql). Les deux requêtes doivent rester identiques.
     async saveClusters(searchId) {
       const transaction = new sql.Transaction(pool);
       try {
@@ -354,6 +365,7 @@ export function createPoiRepository() {
       }
     },
 
+    // Récupération des clusters déjà sauvegardés depuis la base
     async findSavedClusters(searchId) {
       try {
         const request = pool.request();
@@ -404,6 +416,7 @@ export function createPoiRepository() {
       }
     },
 
+    // Calcul SQL des clusters à la volée depuis la table des POIs
     async findClusters(searchId) {
       try {
         const request = pool.request();
@@ -477,6 +490,21 @@ export function createPoiRepository() {
         console.error("Erreur lors de la récupération des clusters :", error);
         throw error;
       }
+    },
+
+    // Simule un nouvel import : le passage à TERMINE redéclenche le trigger.
+    async refreshClusters(searchId) {
+      const request = pool.request();
+      request.input("searchId", sql.Int, searchId);
+      await request.query(`
+        UPDATE Searches 
+        SET status = 'EN_COURS' 
+        WHERE id = @searchId;
+
+        UPDATE Searches 
+        SET status = 'TERMINE'  
+        WHERE id = @searchId;
+      `);
     },
   };
 }
