@@ -13,14 +13,14 @@ export function createSearchService({ poiProvider }) {
 
       // TODO STUDENTS: comparer ce calcul JavaScript à une agrégation SQL ROUND/GROUP BY.
       // Clusters SQL si la recherche est déjà en base, sinon calcul JavaScript.
-      // let clusters = await poiProvider.fetchClusters?.({
-      //   center,
-      //   bounds,
-      //   signal,
-      // });
-      // clusters ??= groupPois(pois);
+      let clusters = await poiProvider.fetchClusters?.({
+        center,
+        bounds,
+        signal,
+      });
+      clusters ??= groupPois(pois);
 
-      const clusters = groupPois(pois)
+      // const clusters = groupPois(pois)
 
       return {
         center,
