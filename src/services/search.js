@@ -20,8 +20,6 @@ export function createSearchService({ poiProvider }) {
       });
       clusters ??= groupPois(pois);
 
-      // const clusters = groupPois(pois)
-
       return {
         center,
         bounds,

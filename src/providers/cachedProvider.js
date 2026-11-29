@@ -1,11 +1,13 @@
 export function createCachedProvider({ osmProvider, repository }) {
   let lastSource = osmProvider.source;
+  let lastSearchId = null;
   return {
     get source() {
       return lastSource;
     },
     async fetchPois({ center, bounds, signal }) {
       const search = await repository.findSearch(center);
+      lastSearchId = search?.id ?? null;
       if (search) {
         lastSource = "SQL Server";
         return repository.findPois(search.id);
@@ -22,13 +24,12 @@ export function createCachedProvider({ osmProvider, repository }) {
         .catch((error) =>
           console.error("Sauvegarde du cache impossible :", error),
         );
-        
+
       return pois;
     },
-    async fetchClusters({ center }) {
-      const search = await repository.findSearch(center);
-      if (!search) return;
-      return repository.findSavedClusters(search.id);
+    async fetchClusters() {
+      if (!lastSearchId) return;
+      return repository.findSavedClusters(lastSearchId);
     },
   };
 }
