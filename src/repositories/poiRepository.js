@@ -109,48 +109,54 @@ export function createPoiRepository() {
           await poisRequest.query(`
             ;WITH src AS (
             SELECT * FROM OPENJSON(@pois) WITH (
-                    id             VARCHAR(255) '$.id',
-                    osm_type       VARCHAR(5)   '$.osmType',
-                    osm_id         BIGINT       '$.osmId',
-                    name           VARCHAR(255) '$.name',
-                    category       VARCHAR(64)  '$.category',
-                    category_label VARCHAR(64)  '$.categoryLabel',
-                    latitude       DECIMAL(9,6) '$.latitude',
-                    longitude      DECIMAL(9,6) '$.longitude',
-                    source         VARCHAR(64)  '$.source'
-                )
+                id             VARCHAR(255) '$.id',
+                osm_type       VARCHAR(5)   '$.osmType',
+                osm_id         BIGINT       '$.osmId',
+                name           VARCHAR(255) '$.name',
+                category       VARCHAR(64)  '$.category',
+                category_label VARCHAR(64)  '$.categoryLabel',
+                latitude       DECIMAL(9,6) '$.latitude',
+                longitude      DECIMAL(9,6) '$.longitude',
+                source         VARCHAR(64)  '$.source'
+              )
             )
             INSERT INTO Pois (
-                id, 
-                osm_type, 
-                osm_id, 
-                name, 
-                category, 
-                category_label, 
-                latitude, 
-                longitude, 
-                source
+              id, 
+              osm_type, 
+              osm_id, 
+              name, 
+              category, 
+              category_label, 
+              latitude, 
+              longitude, 
+              source
             )
             SELECT 
-                id, 
-                osm_type, 
-                osm_id, 
-                name, 
-                category, 
-                category_label, 
-                latitude, 
-                longitude, 
-                source
+              id, 
+              osm_type, 
+              osm_id, 
+              name, 
+              category, 
+              category_label, 
+              latitude, 
+              longitude, 
+              source
             FROM src
             WHERE NOT EXISTS (
-                SELECT 1 
-                FROM Pois p 
-                WHERE p.id = src.id
+              SELECT 1 
+              FROM Pois p 
+              WHERE p.id = src.id
             );
 
             INSERT INTO Pois_Searches (id_poi, id_search)
             SELECT j.id, @searchId
-            FROM OPENJSON(@pois) WITH (id VARCHAR(255) '$.id') j;
+            FROM OPENJSON(@pois) WITH (id VARCHAR(255) '$.id') j
+            WHERE NOT EXISTS (
+              SELECT 1
+              FROM Pois_Searches ps
+              WHERE ps.id_search = @searchId
+              AND ps.id_poi = j.id
+            );
           `);
 
           console.log(
@@ -176,7 +182,7 @@ export function createPoiRepository() {
               );
 
               INSERT INTO Tags_Pois (id_tag, id_poi)
-              SELECT t.id, j.poiId
+              SELECT DISTINCT t.id, j.poiId
               FROM OPENJSON(@tags) WITH (
                 poiId VARCHAR(255)  '$.poiId',
                 type  NVARCHAR(64)  '$.type',
@@ -260,7 +266,7 @@ export function createPoiRepository() {
               ) AS tags
           FROM Pois p
           JOIN Pois_Searches ps ON p.id = ps.id_poi
-          WHERE ps.id_search = @searchId
+          WHERE ps.id_search = @searchId;
         `;
 
         const result = await request.query(query);
@@ -286,8 +292,84 @@ export function createPoiRepository() {
     },
 
     async saveClusters(searchId, clusters) {
+      const transaction = new sql.Transaction(pool);
       try {
-      } catch {}
+        await transaction.begin();
+
+        const clustersJson = JSON.stringify(
+          clusters.map((cluster) => ({
+            id: cluster.id,
+            latitude: cluster.latitude,
+            longitude: cluster.longitude,
+            gridLatitude: cluster.gridLatitude,
+            gridLongitude: cluster.gridLongitude,
+            categoryCount: cluster.categoryCount,
+            count: cluster.count,
+          })),
+        );
+
+        const request = new sql.Request(transaction);
+        request.input("searchId", sql.Int, searchId);
+        request.input("clusters", sql.NVarChar(sql.MAX), clustersJson);
+
+        await request.query(`
+          ;WITH src AS (
+          SELECT * FROM OPENJSON(@clusters) WITH (
+              id             VARCHAR(255) '$.id',
+              latitude       DECIMAL(9,6) '$.latitude',
+              longitude      DECIMAL(9,6) '$.longitude',
+              grid_latitude  DECIMAL(9,3) '$.gridLatitude',
+              grid_longitude DECIMAL(9,3) '$.gridLongitude',
+              category_count INT          '$.categoryCount',
+              count          INT          '$.count'
+            )
+          )
+          INSERT INTO Clusters (
+            id, 
+            latitude, 
+            longitude, 
+            grid_latitude, 
+            grid_longitude, 
+            category_count, 
+            count
+          )
+          SELECT 
+            id, 
+            latitude, 
+            longitude, 
+            grid_latitude, 
+            grid_longitude, 
+            category_count, 
+            count
+          FROM src
+          WHERE NOT EXISTS (
+            SELECT 1 
+            FROM Clusters c 
+            WHERE c.id = src.id
+          );
+
+          INSERT INTO Clusters_Searches (id_cluster, id_search)
+          SELECT j.id, @searchId
+          FROM OPENJSON(@clusters) WITH (id VARCHAR(255) '$.id') j
+          WHERE NOT EXISTS (
+            SELECT 1
+            FROM Clusters_Searches cs
+            WHERE cs.id_search = @searchId
+            AND cs.id_cluster = j.id
+          );
+        `);
+        console.log(
+          `${clusters.length} Clusters et liaisons enregistrés avec succès !`,
+        );
+
+        await transaction.commit();
+        return searchId;
+      } catch (error) {
+        try {
+          await transaction.rollback();
+        } catch {}
+        throw error;
+      }
     },
 
     async findClusters(searchId) {
