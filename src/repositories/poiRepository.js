@@ -350,13 +350,29 @@ export function createPoiRepository() {
           FROM poiCells
           GROUP BY id_cluster, grid_lat, grid_lon
           HAVING COUNT(DISTINCT category) >= @threshold;
+
+          UPDATE ps
+          SET id_cluster = c.id
+          FROM Pois_Searches ps
+          JOIN Pois p ON p.id = ps.id_poi
+          CROSS APPLY (
+              SELECT CONCAT(
+                  CAST(ROUND(p.latitude, 3) AS DECIMAL(9,3)), ':',
+                  CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3))
+              ) AS id_cluster
+          ) AS cell
+          LEFT JOIN Clusters c
+              ON c.id_search = ps.id_search AND c.id = cell.id_cluster
+          WHERE ps.id_search = @searchId;
         `);
+        // rowsAffected : [DELETE, INSERT Clusters, UPDATE Pois_Searches]
+        const clusterCount = result.rowsAffected[1];
         console.log(
-          `${result.rowsAffected.at(-1)} Clusters de la recherche ${searchId} enregistrés avec succès !`,
+          `${clusterCount} Clusters de la recherche ${searchId} enregistrés avec succès !`,
         );
 
         await transaction.commit();
-        return result.rowsAffected.at(-1);
+        return clusterCount;
       } catch (error) {
         try {
           await transaction.rollback();
@@ -365,7 +381,9 @@ export function createPoiRepository() {
       }
     },
 
-    // Récupération des clusters déjà sauvegardés depuis la base
+    // Récupération des clusters déjà sauvegardés depuis la base.
+    // Les POI sont retrouvés par Pois_Searches.id_cluster (index IX_Pois_Searches_Cluster)
+    // au lieu de recalculer ROUND sur tous les POI pour chaque cluster.
     async findSavedClusters(searchId) {
       try {
         const request = pool.request();
@@ -389,11 +407,10 @@ export function createPoiRepository() {
                 p.category, 
                 p.category_label AS categoryLabel,
                 p.latitude, p.longitude
-              FROM Pois p
-              JOIN Pois_Searches ps ON ps.id_poi = p.id
-              WHERE ps.id_search = @searchId
-              AND CAST(ROUND(p.latitude, 3)  AS DECIMAL(9,3)) = c.grid_latitude
-              AND CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3)) = c.grid_longitude
+              FROM Pois_Searches ps
+              JOIN Pois p ON p.id = ps.id_poi
+              WHERE ps.id_search = c.id_search
+              AND ps.id_cluster = c.id
               FOR JSON PATH
             ) AS pois
           FROM Clusters c
