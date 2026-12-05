@@ -92,6 +92,9 @@ BEGIN
     CREATE TABLE Pois_Searches(
         id_poi VARCHAR(255) NOT NULL,
         id_search INT NOT NULL,
+        -- Cluster auquel appartient le POI pour cette recherche (NULL si hors cluster).
+        -- Rempli par le trigger TR_Searches_ImportTermine, lu par findSavedClusters.
+        id_cluster VARCHAR(255) NULL,
         CONSTRAINT FK_Pois_Searches_Searches_id 
             FOREIGN KEY (id_search) REFERENCES Searches(id),
         CONSTRAINT FK_Pois_Searches_Pois_id 
@@ -99,6 +102,21 @@ BEGIN
         CONSTRAINT PK_Pois_Searches PRIMARY KEY CLUSTERED (id_search, id_poi)
     )
 END
+GO
+
+-- Base créée avant l'ajout de id_cluster : on ajoute la colonne.
+IF COL_LENGTH('Pois_Searches', 'id_cluster') IS NULL
+    ALTER TABLE Pois_Searches ADD id_cluster VARCHAR(255) NULL;
+GO
+
+-- Retrouve directement les POI d'un cluster sans recalculer ROUND à la lecture.
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'IX_Pois_Searches_Cluster'
+      AND object_id = OBJECT_ID('Pois_Searches')
+)
+    CREATE INDEX IX_Pois_Searches_Cluster
+        ON Pois_Searches (id_search, id_cluster);
 GO 
 
 CREATE OR ALTER TRIGGER TR_Searches_ImportTermine
@@ -166,5 +184,20 @@ BEGIN
     -- Le seuil de catégories de POI différentes pour regrouper en cluster est de 3, 
     -- écrit en dur
     HAVING COUNT(DISTINCT category) >= 3;
+
+    -- 3. Mémoriser le cluster de chaque POI (NULL si sa case n'est pas un cluster)
+    UPDATE ps
+    SET id_cluster = c.id
+    FROM Pois_Searches ps
+    JOIN @termine t ON t.id = ps.id_search
+    JOIN Pois p ON p.id = ps.id_poi
+    CROSS APPLY (
+        SELECT CONCAT(
+            CAST(ROUND(p.latitude, 3) AS DECIMAL(9,3)), ':',
+            CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3))
+        ) AS id_cluster
+    ) AS cell
+    LEFT JOIN Clusters c
+        ON c.id_search = ps.id_search AND c.id = cell.id_cluster;
 END
 GO
