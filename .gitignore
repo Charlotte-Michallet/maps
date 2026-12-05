@@ -8,3 +8,5 @@ outputs/
 npm-debug.log*
 
 .vscode/
+
+tmp/
