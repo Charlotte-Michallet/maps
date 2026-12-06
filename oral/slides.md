@@ -1,8 +1,8 @@
 ---
 marp: true
-# theme: equipe
+# size: 16:9
+theme: drivespot
 paginate: true
-size: 16:9
 title: DriveSpot avec SQL Server
 author: Magali MAI & Charlotte MICHALLET-FERRIER
 lang: fr
@@ -11,76 +11,96 @@ footer: Magali MAI & Charlotte MICHALLET-FERRIER
 ---
 
 <!-- _header: 'Développement SQL & NoSQL' -->
+<!-- _class: start -->
 
 # TP DriveSpot SQL Server
 
 ---
 
-# Présentation du SGBD
+<!-- _class: lead -->
+
+## Présentation du SGBD
 
 ---
 
-
-
----
-
-# Modèle de données DriveSpot
+### Présentation du SGBD
 
 ---
 
+<!-- _class: lead -->
 
-
----
-
-# Intégration à l'application
+## Modèle de données DriveSpot
 
 ---
 
-
-
----
-
-# Démonstration et extrait de code
+### Modèle de données DriveSpot
 
 ---
 
+<!-- _class: lead -->
 
-
----
-
-# Calcul et stockage des clusters
+## Intégration à l'application
 
 ---
 
-
-
----
-
-# Performances
+### Intégration à l'application
 
 ---
 
+<!-- _class: lead -->
 
-
----
-
-# Avantages du SGBD pour DriveSpot
+## Démonstration et extrait de code
 
 ---
 
-
-
----
-
-# Inconvénients du SGBD pour DriveSpot
+### Démonstration et extrait de code
 
 ---
 
+<!-- _class: lead -->
 
-
----
-
-# Bilan du binôme
+## Calcul et stockage des clusters
 
 ---
 
+### Calcul et stockage des clusters
+
+---
+
+<!-- _class: lead -->
+
+## Performances
+
+---
+
+### Performances
+
+---
+
+<!-- _class: lead -->
+
+## Avantages du SGBD pour DriveSpot
+
+---
+
+### Avantages du SGBD pour DriveSpot
+
+---
+
+<!-- _class: lead -->
+
+## Inconvénients du SGBD pour DriveSpot
+
+---
+
+### Inconvénients du SGBD pour DriveSpot
+
+---
+
+<!-- _class: lead -->
+
+## Bilan du binôme
+
+---
+
+### Bilan du binôme

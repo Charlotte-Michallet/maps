@@ -1,0 +1,218 @@
+/* @theme drivespot */
+
+/*
+ * Thème Marp DriveSpot
+ * Couleurs reprises de public/styles.css (branche main).
+ */
+
+/* ---------- Palette ---------- */
+:root {
+  --ink: #0b1d2d; /* texte principal (marine) */
+  --muted: #63717f; /* texte secondaire */
+  --paper: #f4f6f8; /* fond clair */
+  --card: #ffffff;
+  --line: #dce2e8; /* bordures */
+  --navy: #0b1d2d;
+  --navy-soft: #e8eef3;
+  --red: #ec171c; /* couleur de marque */
+  --red-dark: #c7090f;
+  --red-soft: #fff0f0;
+  --amber: #e59b00;
+  --amber-soft: #fff3d6;
+}
+
+/* ---------- Slide ---------- */
+section {
+  width: 1280px;
+  height: 720px;
+  /* padding identique au thème par défaut : laisse la place au header/footer */
+  padding: 78.5px;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-size: 29px;
+  line-height: 1.4;
+  color: var(--ink);
+  /* logo en haut à droite de chaque slide
+   * (chemin relatif au fichier .md : oral/slides.md -> ../assets) */
+  background: var(--card) url("../assets/drivespots-logo.png") no-repeat right 30px top 14px / 90px auto;
+  /* liseré rouge en haut, comme l'en-tête de l'appli */
+  border-top: 6px solid var(--red);
+}
+
+/* ---------- Titres ---------- */
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5em;
+  color: var(--navy);
+  font-weight: 750;
+}
+
+h1 {
+  font-size: 1.8em;
+}
+
+/* petit trait rouge sous le titre principal */
+h3::after {
+  content: "";
+  display: block;
+  width: 80px;
+  height: 4px;
+  margin-top: 0.3em;
+  background: var(--red);
+}
+
+h2 {
+  font-size: 1.8em;
+}
+
+h3 {
+  font-size: 1.15em;
+}
+
+h4 {
+  font-size: 1.15em;
+  color: var(--red);
+}
+
+/* ---------- Texte ---------- */
+a {
+  color: var(--red);
+}
+
+strong {
+  color: var(--red-dark);
+}
+
+ul li::marker,
+ol li::marker {
+  color: var(--red);
+}
+
+blockquote {
+  margin: 0.5em 0;
+  padding: 0.4em 1em;
+  border-left: 5px solid var(--red);
+  background: var(--red-soft);
+  color: var(--ink);
+}
+
+/* ---------- Code ---------- */
+code {
+  padding: 0.1em 0.3em;
+  background: var(--navy-soft);
+  color: var(--navy);
+  font-size: 0.9em;
+}
+
+pre {
+  padding: 0.8em 1em;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 0.75em;
+}
+
+pre code {
+  padding: 0;
+  background: none;
+}
+
+/* ---------- Tableaux ---------- */
+table {
+  border-collapse: collapse;
+  font-size: 0.8em;
+}
+
+th {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+th,
+td {
+  padding: 0.4em 0.8em;
+  border: 1px solid var(--line);
+}
+
+tr:nth-child(even) td {
+  background: var(--paper);
+}
+
+/* ---------- Header / Footer / Pagination ----------
+ * Mêmes positions que le thème "default" de Marp :
+ * header en haut à gauche, footer en bas à gauche, numéro en bas à droite.
+ */
+header,
+footer {
+  position: absolute;
+  left: 30px;
+  right: 30px;
+  margin: 0;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+header {
+  top: 21px;
+  right: 140px; /* laisse la place au logo */
+}
+
+footer {
+  bottom: 21px;
+}
+
+/* numéro de page (activé par `paginate: true`) */
+section::after {
+  position: absolute;
+  right: 30px;
+  bottom: 21px;
+  padding: 0;
+  font-size: 22px;
+  font-weight: 750;
+  color: var(--red);
+}
+
+/* ---------- Variantes de slide ----------
+ * Utilisation : <!-- _class: lead --> au-dessus d'une slide
+ */
+
+section.start {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-image: none; /* pas de petit logo : on l'affiche en grand */
+}
+
+/* grand logo au-dessus du titre */
+section.start::before {
+  content: "";
+  width: 360px;
+  height: 229px;
+  margin-bottom: 30px;
+  background: url("../assets/drivespots-logo.png") no-repeat center / contain;
+}
+
+/* slide de titre / transition : fond marine, texte blanc */
+section.lead {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--navy); /* remplace aussi le logo : le texte noir serait illisible sur le marine */
+  color: #ffffff;
+}
+
+section.lead h2 {
+  color: #ffffff;
+}
+
+section.lead header,
+section.lead footer {
+  color: rgb(255 255 255 / 70%);
+}
