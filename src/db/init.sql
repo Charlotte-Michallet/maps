@@ -11,7 +11,7 @@ BEGIN
         id INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
         latitude DECIMAL(9,6) NOT NULL,
         longitude DECIMAL(9,6) NOT NULL,
-        label VARCHAR(255) not null,
+        label VARCHAR(255) NOT NULL,
         coordinates VARCHAR(255) NOT NULL,      
         north_bound DECIMAL(9,6) NOT NULL,
         south_bound DECIMAL(9,6) NOT NULL,
