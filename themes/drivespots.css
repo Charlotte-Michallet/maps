@@ -244,8 +244,14 @@ section.lead footer {
 
 /* --------- Images ------------ */
 
-img[alt~="test"] {
+img[alt~="mcd"] {
   position: absolute;
   right: 0em;
   top: 0em;
+}
+
+img[alt~="mld"] {
+  position: absolute;
+  right: 3em;
+  top: 7em;
 }
