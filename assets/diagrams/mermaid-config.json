@@ -1,0 +1,36 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "fontFamily": "Inter, Segoe UI, sans-serif",
+    "fontSize": "16px",
+
+    "actorBkg": "#0b1d2d",
+    "actorBorder": "#0b1d2d",
+    "actorTextColor": "#ffffff",
+    "actorLineColor": "#63717f",
+
+    "signalColor": "#0b1d2d",
+    "signalTextColor": "#0b1d2d",
+
+    "labelBoxBkgColor": "#ec171c",
+    "labelBoxBorderColor": "#ec171c",
+    "labelTextColor": "#ffffff",
+    "loopTextColor": "#c7090f",
+
+    "noteBkgColor": "#fff0f0",
+    "noteBorderColor": "#ec171c",
+
+    "sequenceNumberColor": "#ffffff",
+    "primaryColor": "#0b1d2d",
+    "primaryTextColor": "#0b1d2d"
+  },
+  "sequence": {
+    "actorMargin": 70,
+    "messageMargin": 45,
+    "boxMargin": 14,
+    "boxTextMargin": 8,
+    "noteMargin": 14,
+    "mirrorActors": false,
+    "wrap": false
+  }
+}

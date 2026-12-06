@@ -308,3 +308,15 @@ img[alt~="mld"] {
   right: 3em;
   top: 7em;
 }
+
+img[alt~="sequence1"] {
+  position: absolute;
+  top: 6.5em;
+  left: 5rem;
+}
+
+img[alt~="sequence2"] {
+  position: absolute;
+  top: 8em;
+  left: 5rem;
+}

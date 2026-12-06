@@ -1,0 +1,33 @@
+sequenceDiagram
+  %% Partie 1 / 2 : points d'intérêt (messages 1 à 11)
+  autonumber
+
+  box rgb(232, 238, 243) Client
+    participant Web as Navigateur
+  end
+  box rgb(255, 240, 240) API DriveSpots
+    participant Search as Search service
+    participant Provider
+    participant Clusters as Clusters service
+    participant Repository
+  end
+  box rgb(255, 243, 214) Données
+    participant DB@{ "type" : "database" } as SQL Server
+    participant OpenStreetMap
+  end
+
+  Web->>Search: Recherche
+  Search->>Provider: fetchPois
+  Provider->>Repository: findSearch
+  Repository->>DB: SELECT Searches<br/>WHERE coordinates = @key
+
+  alt recherche en base
+    DB-->>Provider: return search
+    Provider->>Repository: findPois
+    Repository->>DB: SELECT Pois<br/>WHERE id_search = @searchId
+    DB-->>Search: return pois[]
+  else recherche inexistante
+    DB-->>Provider: return null
+    Provider->>OpenStreetMap: fetchPois
+    OpenStreetMap-->>Search: return pois[]
+  end

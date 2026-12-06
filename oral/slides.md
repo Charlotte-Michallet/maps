@@ -167,13 +167,19 @@ Système de gestion de base de données relationnel
 
 ### Intégration à l'application
 
-#### Schéma global
-
 ![w:1100 global](../assets/app.drawio.svg)
 
 ---
 
 ### Intégration à l'application
+
+![w:1030 sequence1](../assets/sequence-1.svg)
+
+---
+
+### Intégration à l'application
+
+![w:1030 sequence2](../assets/sequence-2.svg)
 
 ---
 

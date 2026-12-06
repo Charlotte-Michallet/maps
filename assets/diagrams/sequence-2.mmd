@@ -1,0 +1,30 @@
+sequenceDiagram
+  %% Partie 2 / 2 : clusters et réponse (reprend à 12)
+  %% Si tu ajoutes des messages dans la partie 1, mets à jour ce numéro.
+  autonumber 12
+
+  box rgb(232, 238, 243) Client
+    participant Web as Navigateur
+  end
+  box rgb(255, 240, 240) API DriveSpots
+    participant Search as Search service
+    participant Provider
+    participant Clusters as Clusters service
+    participant Repository
+  end
+  box rgb(255, 243, 214) Données
+    participant DB@{ "type" : "database" } as SQL Server
+    participant OpenStreetMap
+  end
+
+  alt recherche en base
+    Search->>Provider: fetchClusters
+    Provider->>Repository: findSavedClusters
+    Repository->>DB: SELECT Clusters<br/>WHERE id_search = @searchId
+    DB-->>Search: return clusters[]
+  else nouvelle recherche
+    Search->>Clusters: groupPois
+    Clusters-->>Search: return clusters[]
+  end
+
+  Search-->>Web: return { center, bounds,<br/>pois[], clusters[], source }
