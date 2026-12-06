@@ -183,6 +183,12 @@ Système de gestion de base de données relationnel
 
 ---
 
+### Intégration à l'application
+
+#### Connexion à la base de données
+
+---
+
 <!-- _class: lead -->
 
 ## Démonstration et extrait de code
