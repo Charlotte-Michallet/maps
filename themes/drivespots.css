@@ -40,7 +40,8 @@ section {
   color: var(--ink);
   /* logo en haut à droite de chaque slide
    * (chemin relatif au fichier .md : oral/slides.md -> ../assets) */
-  background: var(--card) url("../assets/drivespots-logo.png") no-repeat right 30px top 14px / 90px auto;
+  background: var(--card) url("../assets/drivespots-logo.png") no-repeat right
+    30px top 14px / 90px auto;
   /* liseré rouge en haut, comme l'en-tête de l'appli */
   border-top: 6px solid var(--red);
 }
@@ -74,14 +75,36 @@ h2 {
 
 h3 {
   font-size: 1.15em;
+  margin-bottom: 1em;
 }
 
 h4 {
-  font-size: 1.15em;
+  font-size: 0.9em;
   color: var(--red);
+  /* espace au-dessus / en dessous du h4 (modifie 0 pour en remettre) */
+  margin: 1.25em 0 0.25em;
+}
+
+/* l'élément juste après un h4 (paragraphe, liste…) n'a pas d'espace au-dessus */
+h4 + * {
+  margin-top: 0;
 }
 
 /* ---------- Texte ---------- */
+/* même taille pour les paragraphes et les listes */
+p,
+ul,
+ol {
+  font-size: 0.8em;
+}
+
+/* listes imbriquées : on garde la même taille (sinon 0.8 × 0.8 = plus petit) */
+li ul,
+li ol,
+li p {
+  font-size: 1em;
+}
+
 a {
   color: var(--red);
 }
@@ -204,7 +227,9 @@ section.lead {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  background: var(--navy); /* remplace aussi le logo : le texte noir serait illisible sur le marine */
+  background: var(
+    --navy
+  ); /* remplace aussi le logo : le texte noir serait illisible sur le marine */
   color: #ffffff;
 }
 

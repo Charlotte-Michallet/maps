@@ -25,6 +25,30 @@ footer: Magali MAI & Charlotte MICHALLET-FERRIER
 
 ### Présentation du SGBD
 
+#### Nom
+Microsoft SQL Server
+
+#### Année de création
+Première version sortie le 24 avril 1989
+
+#### Logiciel propriétaire
+- Code source appartenant à Microsoft
+- Éditions complètes payantes
+
+---
+
+### Présentation du SGBD
+
+#### Modèle de données
+Système de gestion de base de données relationnel
+
+#### Principe de fonctionnement
+- Langage : T-SQL
+- Comme du SQL mais avec des choses en plus
+- Conditions natives
+- Certaines clauses différentes
+- Nouveaux types plus précis
+
 ---
 
 <!-- _class: lead -->
