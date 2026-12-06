@@ -59,6 +59,16 @@ Système de gestion de base de données relationnel
 
 ### Modèle de données DriveSpots
 
+#### Modèle conceptuel<br>de données
+
+![w:900 test](../assets/mcd.png)
+
+---
+
+### Modèle de données DriveSpots
+
+#### Modèle relationnel<br>de données
+
 ---
 
 <!-- _class: lead -->

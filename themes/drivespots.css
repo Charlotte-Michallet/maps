@@ -241,3 +241,11 @@ section.lead header,
 section.lead footer {
   color: rgb(255 255 255 / 70%);
 }
+
+/* --------- Images ------------ */
+
+img[alt~="test"] {
+  position: absolute;
+  right: 0em;
+  top: 0em;
+}
