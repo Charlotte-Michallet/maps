@@ -59,7 +59,87 @@ Système de gestion de base de données relationnel
 
 ### Modèle de données DriveSpots
 
+#### Format de la réponse : Recherche
 
+```json
+{
+  "center": {
+    "latitude": 46.332165,
+    "longitude": 6.385514,
+    "label": "50 Allée du léman, 74140 Sciez"
+  },
+  "bounds": {
+    "south": 46.31869033237514,
+    "west": 6.36599897115947,
+    "north": 46.345639667624866,
+    "east": 6.405029028840529
+  },
+  "pois": [···
+  ],
+  "clusters": [···
+  ],
+  "source": "OpenStreetMap",
+  "serverDurationMs": 1065
+}
+```
+
+---
+
+### Modèle de données DriveSpots
+
+#### Format de la réponse : POIs
+
+```json
+{
+    "pois": [
+        {
+            "id": "node/260341071",
+            "osmType": "node",
+            "osmId": 260341071,
+            "name": "Passage piéton",
+            "category": "passage_pieton",
+            "categoryLabel": "Passage piéton",
+            "latitude": 46.3407568,
+            "longitude": 6.3921244,
+            "source": "OpenStreetMap",
+            "tags": {
+                "crossing": "uncontrolled",
+                "crossing:island": "no",
+                "crossing:markings": "zebra",
+                "highway": "crossing",
+                "kerb": "lowered",
+                "tactile_paving": "no"
+            }
+        },
+        ···
+    ]
+}
+```
+
+---
+
+### Modèle de données DriveSpots
+
+#### Format de la réponse : Clusters
+
+```json
+{
+  "clusters": [
+    {
+      "id": "46.333:6.370",
+      "gridLatitude": 46.333,
+      "gridLongitude": 6.37,
+      "pois": [···
+      ],
+      "categoryCount": 3,
+      "count": 18,
+      "latitude": 46.33268195,
+      "longitude": 6.370041922222223
+    },
+    ···
+  ]
+}
+```
 
 ---
 

@@ -1,4 +1,6 @@
 /* @theme drivespots */
+/* @auto-scaling code */
+/* ↑ réduit automatiquement un bloc de code trop large pour la slide */
 
 /*
  * Thème Marp DriveSpot
@@ -135,15 +137,66 @@ code {
 }
 
 pre {
-  padding: 0.8em 1em;
+  margin: 0;
+  padding: 0.6em 1em;
   border: 1px solid var(--line);
+  border-left: 4px solid var(--red);
   background: var(--paper);
-  font-size: 0.75em;
+  /* taille du texte des blocs de code : baisse cette valeur si ça déborde */
+  font-size: 0.47em;
+  line-height: 1.25;
 }
 
 pre code {
   padding: 0;
   background: none;
+  font-size: 1em; /* sinon 0.9em de `code` s'ajoute aux 0.55em de `pre` */
+}
+
+/* variante pour les très longs extraits : <!-- _class: small-code --> */
+section.small-code pre {
+  font-size: 0.45em;
+}
+
+/* ---------- Coloration syntaxique ----------
+ * Marp colore le code avec highlight.js, qui ajoute des classes "hljs-…".
+ * Le thème par défaut les colore, un thème custom doit le faire lui-même.
+ */
+.hljs-attr,
+.hljs-attribute,
+.hljs-property {
+  color: var(--navy); /* clés JSON */
+  font-weight: 700;
+}
+
+.hljs-string {
+  color: #1a7f37; /* textes */
+}
+
+.hljs-number,
+.hljs-literal {
+  color: var(--red-dark); /* nombres, true / false / null */
+}
+
+.hljs-keyword,
+.hljs-built_in,
+.hljs-type {
+  color: var(--red); /* mots-clés SQL, JS… */
+  font-weight: 700;
+}
+
+.hljs-comment {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.hljs-punctuation {
+  color: var(--muted);
+}
+
+.hljs-title,
+.hljs-function {
+  color: var(--amber);
 }
 
 /* ---------- Tableaux ---------- */
