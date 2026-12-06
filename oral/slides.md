@@ -33,7 +33,9 @@ Première version sortie le 24 avril 1989
 
 #### Logiciel propriétaire
 - Code source appartenant à Microsoft
-- Éditions complètes payantes
+- Éditions complètes payantes <br>(standard ou entreprise)
+
+![w:400 sqlserver](../assets/microsoft-sql-server.png)
 
 ---
 
@@ -43,11 +45,13 @@ Première version sortie le 24 avril 1989
 Système de gestion de base de données relationnel
 
 #### Principe de fonctionnement
-- Langage : T-SQL
-- Comme du SQL mais avec des choses en plus
-- Conditions natives
-- Certaines clauses différentes
-- Nouveaux types plus précis
+- Architecture client-serveur : l'appli envoie <br>ses requêtes au serveur
+- Langage **T-SQL** (Transact-SQL) : SQL <br>standard + extensions Microsoft
+- Logique native : variables, `IF` / `WHILE`, <br>`TRY…CATCH`, procédures stockées
+- Syntaxe propre : `TOP` au lieu de `LIMIT`, <br>`IDENTITY` au lieu de `AUTO_INCREMENT`
+- Types précis : `DATETIME2`, `NVARCHAR` <br>(Unicode), `DECIMAL(9,6)` (coordonnées GPS)
+
+![w:400 sqlserver](../assets/microsoft-sql-server.png)
 
 ---
 
@@ -161,7 +165,69 @@ Système de gestion de base de données relationnel
 
 <!-- _class: lead -->
 
+## Utilisation de SQL Server
+Comparatif selon l'OS
+
+---
+
+### Utilisation de SQL Server
+
+#### Lancer une BDD SQL Server sur sa machine
+
+| Méthode | Windows | Linux | macOS | Prix |
+| --- | --- | --- | --- | --- |
+| Installeur natif | ✔ | ✔ (Ubuntu, RHEL, SLES) | ✘ | Gratuit (Developer / Express) |
+| LocalDB | ✔ | ✘ | ✘ | Gratuit |
+| Docker / Podman | ✔ (via WSL2) | ✔ | ✔ (émulé sur Apple Silicon) | Gratuit |
+| WSL2 + paquet Linux | ✔ | ✘ | ✘ | Gratuit |
+| VM Windows | ✔ | ✔ | ✘ (non supporté sur Apple Silicon) | Gratuit + licence Windows |
+| Cloud (Azure SQL) | ✔ | ✔ | ✔ | Offre gratuite (32 Go), puis à l'usage |
+
+---
+
+### Utilisation de SQL Server
+
+#### Les différentes éditions de SQL server
+(la licence ne dépend pas de la méthode d'installation)
+
+| Édition | Usage autorisé | Limites | Prix |
+| --- | --- | --- | --- |
+| Developer | Dev et tests uniquement | Aucune (= Enterprise) | Gratuit |
+| Express | Tout, y compris production | 10 Go / base, CPU et RAM réduits | Gratuit |
+| Standard | Production | Cœurs et RAM limités | ~3 500 à 4 000 € / 2 cœurs |
+| Enterprise | Production critique | Aucune | ~13 000 à 15 000 € / 2 cœurs |
+
+---
+
+### Utilisation de SQL Server
+
+#### Interface d'interaction avec le SGBD
+
+| Outil | Éditeur | Windows | Linux | macOS | Prix |
+| --- | --- | --- | --- | --- | --- |
+| SSMS | Microsoft | ✔ | ✘ | ✘ | Gratuit |
+| VS Code + MSSQL | Microsoft | ✔ | ✔ | ✔ | Gratuit |
+| sqlcmd, bcp, SqlPackage | Microsoft | ✔ | ✔ | ✔ | Gratuit |
+| Query editor Azure | Microsoft | ✔ | ✔ | ✔ | Gratuit (Azure SQL uniquement) |
+| DBeaver | Tiers | ✔ | ✔ | ✔ | Community gratuite, PRO payante |
+| DataGrip | JetBrains | ✔ | ✔ | ✔ | Payant (gratuit étudiants) |
+| DbVisualizer | Tiers | ✔ | ✔ | ✔ | Gratuit limité, Pro payant |
+| TablePlus | Tiers | ✔ | ✔ | ✔ | Gratuit limité, licence payante |
+| HeidiSQL | Tiers | ✔ | ✘ (Wine) | ✘ | Gratuit |
+
+---
+
+<!-- _class: lead -->
+
 ## Intégration à l'application
+
+---
+
+### Intégration à l'application
+
+#### Connexion à la base de données (édition Developer (par défaut en local))
+
+![w:900 connection](../assets/connection.drawio.svg)
 
 ---
 
@@ -180,12 +246,6 @@ Système de gestion de base de données relationnel
 ### Intégration à l'application
 
 ![w:1030 sequence2](../assets/sequence-2.svg)
-
----
-
-### Intégration à l'application
-
-#### Connexion à la base de données
 
 ---
 
