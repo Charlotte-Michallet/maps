@@ -1,0 +1,707 @@
+{
+  "id": "0",
+  "name": "Diagram 4",
+  "createdAt": "2026-12-06T16:43:37.719Z",
+  "updatedAt": "2026-12-06T17:13:37.771Z",
+  "databaseType": "sql_server",
+  "tables": [
+    {
+      "id": "1",
+      "name": "Pois",
+      "x": -669.2593403098027,
+      "y": -996.7431909167138,
+      "fields": [
+        {
+          "id": "2",
+          "name": "id",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": true,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796575880637,
+          "characterMaximumLength": "255"
+        },
+        {
+          "id": "3",
+          "name": "osm_type",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575933124,
+          "characterMaximumLength": "5"
+        },
+        {
+          "id": "4",
+          "name": "osm_id",
+          "type": {
+            "id": "bigint",
+            "name": "bigint"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575937639
+        },
+        {
+          "id": "5",
+          "name": "name",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575943133,
+          "characterMaximumLength": "255"
+        },
+        {
+          "id": "6",
+          "name": "category",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575947860,
+          "characterMaximumLength": "64"
+        },
+        {
+          "id": "7",
+          "name": "category_label",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575953277,
+          "characterMaximumLength": "64"
+        },
+        {
+          "id": "8",
+          "name": "latitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575959594,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "9",
+          "name": "longitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575967937,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "10",
+          "name": "source",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575972799,
+          "characterMaximumLength": "64"
+        }
+      ],
+      "indexes": [
+        {
+          "id": "11",
+          "name": "",
+          "fieldIds": [
+            "2"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1796575880637
+        }
+      ],
+      "color": "#8eb7ff",
+      "createdAt": 1796575880637,
+      "isView": false,
+      "order": 1,
+      "schema": "dbo",
+      "checkConstraints": [],
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "12",
+      "name": "Pois_Searches",
+      "x": -1080.6542617193434,
+      "y": -996.7517897096792,
+      "fields": [
+        {
+          "id": "13",
+          "name": "id_poi",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": true,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796576625963,
+          "characterMaximumLength": "255"
+        },
+        {
+          "id": "14",
+          "name": "id_search",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796576663147
+        },
+        {
+          "id": "15",
+          "name": "id_cluster",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": true,
+          "primaryKey": false,
+          "createdAt": 1796576680332,
+          "characterMaximumLength": "255"
+        }
+      ],
+      "indexes": [
+        {
+          "id": "16",
+          "name": "",
+          "fieldIds": [
+            "13",
+            "14"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1796576748800
+        }
+      ],
+      "color": "#8eb7ff",
+      "createdAt": 1796576625963,
+      "isView": false,
+      "order": 4,
+      "schema": "dbo",
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "17",
+      "name": "Clusters",
+      "x": -1409.5134209424382,
+      "y": -820.4315257258461,
+      "fields": [
+        {
+          "id": "18",
+          "name": "id",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": true,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796576252981,
+          "characterMaximumLength": "255"
+        },
+        {
+          "id": "19",
+          "name": "latitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576273401,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "20",
+          "name": "longitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576278704,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "21",
+          "name": "grid_latitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576309767,
+          "precision": 9,
+          "scale": 3
+        },
+        {
+          "id": "22",
+          "name": "grid_longitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576326887,
+          "precision": 9,
+          "scale": 3
+        },
+        {
+          "id": "23",
+          "name": "category_count",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576358113
+        },
+        {
+          "id": "24",
+          "name": "id_search",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576372928
+        }
+      ],
+      "indexes": [
+        {
+          "id": "25",
+          "name": "",
+          "fieldIds": [
+            "18"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1796576252981
+        }
+      ],
+      "color": "#8eb7ff",
+      "createdAt": 1796576252981,
+      "isView": false,
+      "order": 3,
+      "schema": "dbo",
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "26",
+      "name": "Tags",
+      "x": -664.5144836504738,
+      "y": -588.3671753519969,
+      "fields": [
+        {
+          "id": "27",
+          "name": "id",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "unique": true,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796576180554
+        },
+        {
+          "id": "28",
+          "name": "type",
+          "type": {
+            "id": "nvarchar",
+            "name": "nvarchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576201634,
+          "characterMaximumLength": "64"
+        },
+        {
+          "id": "29",
+          "name": "value",
+          "type": {
+            "id": "nvarchar",
+            "name": "nvarchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796576207102,
+          "characterMaximumLength": "255"
+        }
+      ],
+      "indexes": [
+        {
+          "id": "30",
+          "name": "",
+          "fieldIds": [
+            "27"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1796576180554
+        }
+      ],
+      "color": "#8eb7ff",
+      "createdAt": 1796576180554,
+      "isView": false,
+      "order": 2,
+      "schema": "dbo",
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "31",
+      "name": "Searches",
+      "x": -998.0169533726711,
+      "y": -785.5270779198491,
+      "fields": [
+        {
+          "id": "32",
+          "name": "id",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "unique": true,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796575420536,
+          "increment": true
+        },
+        {
+          "id": "33",
+          "name": "latitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575502093,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "34",
+          "name": "longitude",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575519663,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "35",
+          "name": "label",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575530299,
+          "characterMaximumLength": "255"
+        },
+        {
+          "id": "36",
+          "name": "coordinates",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": true,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575542306,
+          "characterMaximumLength": "255"
+        },
+        {
+          "id": "37",
+          "name": "north_bound",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575655629,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "38",
+          "name": "south_bound",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575677671,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "39",
+          "name": "east_bound",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575680833,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "40",
+          "name": "west_bound",
+          "type": {
+            "id": "decimal",
+            "name": "decimal"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575681734,
+          "precision": 9,
+          "scale": 6
+        },
+        {
+          "id": "41",
+          "name": "status",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": false,
+          "createdAt": 1796575714091,
+          "characterMaximumLength": "10",
+          "default": "EN_COURS"
+        }
+      ],
+      "indexes": [
+        {
+          "id": "42",
+          "name": "",
+          "fieldIds": [
+            "32"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1796575420536
+        }
+      ],
+      "color": "#8eb7ff",
+      "createdAt": 1796575420536,
+      "isView": false,
+      "order": 0,
+      "schema": "dbo",
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "43",
+      "name": "Tags_Pois",
+      "x": -310.40541918366796,
+      "y": -754.0944151841106,
+      "fields": [
+        {
+          "id": "44",
+          "name": "id_poi",
+          "type": {
+            "id": "varchar",
+            "name": "varchar"
+          },
+          "unique": false,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796576801959,
+          "characterMaximumLength": "255"
+        },
+        {
+          "id": "45",
+          "name": "id_tag",
+          "type": {
+            "id": "int",
+            "name": "int"
+          },
+          "unique": true,
+          "nullable": false,
+          "primaryKey": true,
+          "createdAt": 1796576759320
+        }
+      ],
+      "indexes": [
+        {
+          "id": "46",
+          "name": "",
+          "fieldIds": [
+            "45",
+            "44"
+          ],
+          "unique": true,
+          "isPrimaryKey": true,
+          "createdAt": 1796576759320
+        }
+      ],
+      "color": "#8eb7ff",
+      "createdAt": 1796576759320,
+      "isView": false,
+      "order": 5,
+      "schema": "dbo",
+      "diagramId": "hxyl8s7p3nfv"
+    }
+  ],
+  "relationships": [
+    {
+      "id": "47",
+      "name": "Clusters_id_search_fk",
+      "sourceSchema": "dbo",
+      "sourceTableId": "31",
+      "targetSchema": "dbo",
+      "targetTableId": "17",
+      "sourceFieldId": "32",
+      "targetFieldId": "24",
+      "sourceCardinality": "one",
+      "targetCardinality": "many",
+      "createdAt": 1796576592371,
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "48",
+      "name": "Pois_Searches_id_cluster_fk",
+      "sourceSchema": "dbo",
+      "sourceTableId": "17",
+      "targetSchema": "dbo",
+      "targetTableId": "12",
+      "sourceFieldId": "18",
+      "targetFieldId": "15",
+      "sourceCardinality": "one",
+      "targetCardinality": "many",
+      "createdAt": 1796576888926,
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "49",
+      "name": "Pois_Searches_id_poi_fk",
+      "sourceSchema": "dbo",
+      "sourceTableId": "1",
+      "targetSchema": "dbo",
+      "targetTableId": "12",
+      "sourceFieldId": "2",
+      "targetFieldId": "13",
+      "sourceCardinality": "one",
+      "targetCardinality": "many",
+      "createdAt": 1796576924411,
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "50",
+      "name": "Pois_Searches_id_search_fk",
+      "sourceSchema": "dbo",
+      "sourceTableId": "31",
+      "targetSchema": "dbo",
+      "targetTableId": "12",
+      "sourceFieldId": "32",
+      "targetFieldId": "14",
+      "sourceCardinality": "one",
+      "targetCardinality": "many",
+      "createdAt": 1796576953071,
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "51",
+      "name": "Tags_Pois_id_poi_fk",
+      "sourceSchema": "dbo",
+      "sourceTableId": "1",
+      "targetSchema": "dbo",
+      "targetTableId": "43",
+      "sourceFieldId": "2",
+      "targetFieldId": "44",
+      "sourceCardinality": "one",
+      "targetCardinality": "many",
+      "createdAt": 1796577091121,
+      "diagramId": "hxyl8s7p3nfv"
+    },
+    {
+      "id": "52",
+      "name": "Tags_Pois_id_tag_fk",
+      "sourceSchema": "dbo",
+      "sourceTableId": "26",
+      "targetSchema": "dbo",
+      "targetTableId": "43",
+      "sourceFieldId": "27",
+      "targetFieldId": "45",
+      "sourceCardinality": "one",
+      "targetCardinality": "many",
+      "createdAt": 1796577136071,
+      "diagramId": "hxyl8s7p3nfv"
+    }
+  ],
+  "dependencies": [],
+  "areas": [],
+  "customTypes": [],
+  "notes": []
+}
