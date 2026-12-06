@@ -1,7 +1,7 @@
 ---
 marp: true
 # size: 16:9
-theme: drivespot
+theme: drivespots
 paginate: true
 title: DriveSpot avec SQL Server
 author: Magali MAI & Charlotte MICHALLET-FERRIER
@@ -13,7 +13,7 @@ footer: Magali MAI & Charlotte MICHALLET-FERRIER
 <!-- _header: 'Développement SQL & NoSQL' -->
 <!-- _class: start -->
 
-# TP DriveSpot SQL Server
+# TP DriveSpots SQL Server
 
 ---
 
@@ -33,7 +33,7 @@ footer: Magali MAI & Charlotte MICHALLET-FERRIER
 
 ---
 
-### Modèle de données DriveSpot
+### Modèle de données DriveSpots
 
 ---
 
@@ -79,21 +79,21 @@ footer: Magali MAI & Charlotte MICHALLET-FERRIER
 
 <!-- _class: lead -->
 
-## Avantages du SGBD pour DriveSpot
+## Avantages du SGBD pour DriveSpots
 
 ---
 
-### Avantages du SGBD pour DriveSpot
+### Avantages du SGBD pour DriveSpots
 
 ---
 
 <!-- _class: lead -->
 
-## Inconvénients du SGBD pour DriveSpot
+## Inconvénients du SGBD pour DriveSpots
 
 ---
 
-### Inconvénients du SGBD pour DriveSpot
+### Inconvénients du SGBD pour DriveSpots
 
 ---
 
