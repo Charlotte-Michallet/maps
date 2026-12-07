@@ -225,7 +225,7 @@ Comparatif selon l'OS
 
 ### Intégration à l'application
 
-#### Connexion à la base de données (édition Developer (par défaut en local))
+#### Connexion à la base de données : édition Developer (par défaut en local)
 
 ![w:900 connection](../assets/connection.drawio.svg)
 
