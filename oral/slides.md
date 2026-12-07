@@ -288,9 +288,17 @@ En SQL, la fonction ROUND effectue déjà nativement <br>l'arrondi symétrique.
 
 ---
 
+### Calcul des clusters
+
+#### Calcul en T-SQL
+
+
+
+---
+
 ### Stockage des clusters
 
-Via un trigger
+
 
 ---
 
