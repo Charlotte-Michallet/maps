@@ -257,6 +257,8 @@ Comparatif selon l'OS
 
 ### Démonstration et extrait de code
 
+<!-- Écrire le plan de démo : actions navigateurs et quels fichiers et flows ouvrir, je pense la requête de saveSearch, findSearch et findPois  -->
+
 ---
 
 <!-- _class: lead -->
