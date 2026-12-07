@@ -29,5 +29,5 @@ sequenceDiagram
   else recherche inexistante
     DB-->>Provider: return null
     Provider->>OpenStreetMap: fetchPois
-    OpenStreetMap-->>Search: return pois[]
+    OpenStreetMap-->>Provider: return pois[]
   end

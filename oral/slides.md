@@ -239,13 +239,13 @@ Comparatif selon l'OS
 
 ### Intégration à l'application
 
-![w:1030 sequence1](../assets/sequence-1.svg)
+![w:1030 sequence](../assets/sequence-1.svg)
 
 ---
 
 ### Intégration à l'application
 
-![w:1030 sequence2](../assets/sequence-2.svg)
+![w:1030 sequence](../assets/sequence-2.svg)
 
 ---
 

@@ -17,6 +17,12 @@ sequenceDiagram
     participant OpenStreetMap
   end
 
+  opt recherche inexistante
+    Provider->>Repository: saveSearch({ center, bounds, pois })
+    Repository->>DB: INSERT INTO Searches<br/>INSERT INTO Pois
+  end
+  Provider-->>Search: return pois[]
+
   alt recherche en base
     Search->>Provider: fetchClusters
     Provider->>Repository: findSavedClusters
