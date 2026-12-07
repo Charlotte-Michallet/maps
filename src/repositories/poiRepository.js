@@ -434,6 +434,7 @@ export function createPoiRepository() {
     },
 
     // Calcul SQL des clusters à la volée depuis la table des POIs
+    // Non utilisée pour le fonctionnement de l'app mais utilisé par les tests
     async findClusters(searchId) {
       try {
         const request = pool.request();
