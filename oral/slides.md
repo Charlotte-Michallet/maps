@@ -269,27 +269,43 @@ Comparatif selon l'OS
 
 #### Étapes du calcul JS
 
-Une boucle pour chaque POI :
 1. Arrondir la latitude et longitude du POI à 3 chiffres après la virgule
 2. Construire une clé stable `latitude:longitude` des arrondis
-3. Ajouter dans un dictionnaire indexé un nouveau cluster s'il n'existe pas <br>encore avec le POI ou dans un cluster déjà existant le POI (clusters <br>uniques sans doublons)
-4. Formater le résultat en ne renvoyant que des clusters regroupant <br>au 3 catégories de POIs différentes avec leurs POIs
-
----
-
-### Calcul des clusters
+3. Ajouter dans un dictionnaire indexé un nouveau cluster s'il n'existe pas encore avec le POI ou dans un cluster déjà existant le POI (clusters uniques sans doublons)
+4. Formater le résultat en ne renvoyant que des clusters regroupant >au 3 catégories de POIs différentes avec leurs POIs
 
 #### Le calcul de l'arrondi de la latitude et de la longitude
 
 - Arrondi à 3 chiffres pour faire entrer le POI dans une case.
 - Calculé de sorte de faire un arrondi symétrique pour les <br>valeurs négatives avec les valeurs positives
 
-En SQL, la fonction ROUND effectue déjà nativement <br>l'arrondi symétrique.
+---
+
+### Calcul des clusters
+
+#### De la boucle JS à une requête SQL
+
+
 
 ---
 
-### Calcul et stockage des clusters en T-SQL
+### Calcul des clusters
 
+#### La requête de calcul
+
+
+---
+
+### Stockage des clusters
+
+#### Ce qu'on enregistre
+
+
+---
+
+### Stockage des clusters
+
+#### Déclenchement du calcul
 
 
 ---
