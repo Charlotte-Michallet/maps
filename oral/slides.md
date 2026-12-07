@@ -285,7 +285,15 @@ Comparatif selon l'OS
 
 #### De la boucle JS à une requête SQL
 
+| Étape JS (boucle sur chaque POI) | Équivalent SQL (en une requête) |
+| --- | --- |
+| Arrondir lat / long à 3 décimales | `ROUND(latitude, 3)` dans un `CROSS APPLY` |
+| Construire la clé `lat:long` | `CONCAT(grid_lat, ':', grid_lon)` |
+| Regrouper dans un dictionnaire | `GROUP BY` sur la clé de case |
+| Garder ≥ 3 catégories différentes | `HAVING COUNT(DISTINCT category) >= 3` |
+| Centre du cluster | `AVG(latitude)`, `AVG(longitude)` |
 
+Pas de boucle : SQL Server traite tous les POI de la recherche d'un coup.
 
 ---
 
@@ -293,6 +301,30 @@ Comparatif selon l'OS
 
 #### La requête de calcul
 
+```sql
+WITH poiCells AS (                     -- chaque POI placé dans sa case
+  SELECT 
+    p.category, p.latitude, p.longitude, cell.grid_lat, cell.grid_lon,
+    CONCAT(cell.grid_lat, ':', cell.grid_lon) AS id_cluster
+  FROM Pois p
+  JOIN Pois_Searches ps ON ps.id_poi = p.id
+  CROSS APPLY (
+    SELECT 
+      CAST(ROUND(p.latitude, 3)  AS DECIMAL(9,3)) AS grid_lat,
+      CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3)) AS grid_lon
+  ) cell
+  WHERE ps.id_search = @searchId
+)
+INSERT INTO Clusters (
+  id, latitude, longitude, grid_latitude, grid_longitude, category_count, count, id_search
+)
+SELECT 
+  id_cluster, AVG(latitude), AVG(longitude), grid_lat, grid_lon,
+  COUNT(DISTINCT category), COUNT(*), @searchId
+FROM poiCells
+GROUP BY id_cluster, grid_lat, grid_lon
+HAVING COUNT(DISTINCT category) >= 3;  -- filtre sur les groupes, pas les lignes
+```
 
 ---
 
@@ -300,13 +332,36 @@ Comparatif selon l'OS
 
 #### Ce qu'on enregistre
 
+- **Table `Clusters`** : une ligne par cluster et par recherche (clé primaire `(id_search, id)`, avec `id` = `"46.333:6.370"`)
+- **Colonne `Pois_Searches.id_cluster`** : le cluster de chaque POI (`NULL` si sa case n'est pas un cluster), remplie par un `UPDATE … LEFT JOIN Clusters`
+
+*Pourquoi stocker plutôt que recalculer ?*
+- Calcul fait **une seule fois**, quand l'import est terminé
+- À la lecture, plus aucun `ROUND` : <br>`WHERE id_cluster = …` utilise l'index `IX_Pois_Searches_Cluster`
+- Recalcul possible : `DELETE` des anciens clusters, puis nouvel `INSERT`
 
 ---
 
-### Stockage des clusters
+### Déclenchement du calcul : le trigger
 
-#### Déclenchement du calcul
+#### `TR_Searches_ImportTermine` : `AFTER UPDATE ON Searches`
 
+```sql
+-- On crée une variable table qui ne contient qu'une colonne id
+DECLARE @termine TABLE (id INT PRIMARY KEY);
+
+INSERT INTO @termine (id)
+SELECT i.id
+FROM inserted i                         -- lignes APRÈS l'update
+JOIN deleted d ON d.id = i.id           -- lignes AVANT l'update
+WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
+-- puis DELETE / INSERT / UPDATE des clusters pour les recherches de @termine
+```
+
+- Calcul lancé **par la base**, uniquement au passage `EN_COURS → TERMINE`
+- Une table `@termine`, car le trigger se déclenche **une fois par instruction**, pas une fois par ligne
+- S'exécute dans la transaction de l'`UPDATE` : en cas d'erreur, tout est annulé
+- Alternative testée : `saveClusters()` appelée depuis Node (même requête). Limite du trigger : le seuil `3` est écrit en dur
 
 ---
 
