@@ -1,6 +1,5 @@
 ---
 marp: true
-size: 16:9
 theme: drivespots
 paginate: true
 title: DriveSpot avec SQL Server
@@ -275,83 +274,219 @@ Comparatif selon l'OS
 
 ---
 
-<!-- _class: demo-single -->
-
 ### Démonstration : 1ʳᵉ recherche (OSM)
 
 **Place de la Comédie, Lyon** → appel Overpass, affichage carte/clusters et mesure de `serverDurationMs`.
 
-![](../assets/recherche1.png)
+![w:900 map](../assets/recherche1.png)
 
 ---
-
-<!-- _class: demo-single -->
 
 ### Démonstration : 2ᵉ recherche (Cache SQL)
 
 **Même adresse** → lecture directe en base SQL Server et gain de temps.
 
-![](../assets/rechercheBdd1.png)
+![w:900 map](../assets/rechercheBdd1.png)
 
 ---
-
-<!-- _class: demo-single -->
 
 ### Démonstration : `saveSearch` (transaction & création)
 
 **3. Code & SQL** : ouverture transaction, insertion recherche (`SCOPE_IDENTITY()`) et POIs.
 
-![](<../assets/saveSearch%20(1).png>)
+```js
+async saveSearch({ center, bounds, pois }) {
+  const transaction = new sql.Transaction(pool);
+
+  try {
+    await transaction.begin();
+    const latitude = center.latitude;
+    const longitude = center.longitude;
+    const label = center.label || "Recherche GPS";
+    const north = bounds.north;
+    const east = bounds.east;
+    const south = bounds.south;
+    const west = bounds.west;
+
+    const searchKey = geographyKey(latitude, longitude);
+
+    // const request = pool.request();
+    const request = new sql.Request(transaction);
+
+    request.input("lat", sql.Decimal(9, 6), latitude);
+    request.input("long", sql.Decimal(9, 6), longitude);
+    request.input("label", sql.VarChar(255), label);
+    request.input("key", sql.VarChar(255), searchKey);
+```
 
 ---
 
-<!-- _class: demo-single -->
+### Démonstration : `saveSearch` (transaction & création)
+
+```js
+    request.input("north", sql.Decimal(9, 6), north);
+    request.input("east", sql.Decimal(9, 6), east);
+    request.input("south", sql.Decimal(9, 6), south);
+    request.input("west", sql.Decimal(9, 6), west);
+    const searchQuery = `
+      INSERT INTO Searches (
+          latitude, 
+          longitude, 
+          label, 
+          coordinates, 
+          north_bound, 
+          south_bound, 
+          east_bound, 
+          west_bound
+      ) 
+      VALUES (@lat, @long, @label, @key, @north, @east, @south, @west) 
+      SELECT SCOPE_IDENTITY() AS searchId
+    `;
+
+    const resultSearch = await request.query(searchQuery);
+    const searchId = resultSearch.recordset[0].searchId;
+    console.log(
+      `Recherche enregistrée avec succès! (ID : ${searchId}, Clé : ${searchKey})`,
+    );
+```
+
+---
 
 ### Démonstration : `saveSearch` (passage à `TERMINE`)
 
 Passage à `'TERMINE'` (déclenchement du calcul/stockage des clusters), `commit()` et gestion d'erreurs.
 
-![](<../assets/saveSearch%20(5).png>)
+```js
+    const statusRequest = new sql.Request(transaction);
+    statusRequest.input("searchId", sql.Int, searchId);
+    await statusRequest.query(`
+      UPDATE Searches 
+      SET status = 'TERMINE' 
+      WHERE id = @searchId;
+    `);
+
+    await transaction.commit();
+    return searchId;
+  } catch (error) {
+    try {
+      await transaction.rollback();
+    } catch {}
+    if (error.number === 2627 || error.number === 2601) {
+      console.warn(error.message);
+      return null;
+    }
+    throw error;
+  }
+},
+```
 
 ---
-
-<!-- _class: demo-single -->
 
 ### Démonstration : `findSearch`
 
 Recherche en cache par clé (`coordinates`).
 
-![](../assets/findSearch.png)
+<!-- ![](../assets/findSearch.png) -->
+```js
+async findSearch(center) {
+  const latitude = center.latitude;
+  const longitude = center.longitude;
+  const key = geographyKey(latitude, longitude);
+  try {
+    const request = pool.request();
+    request.input("key", sql.VarChar(255), key);
+
+    const query = `
+      SELECT *
+      FROM Searches
+      WHERE coordinates = @key;
+    `;
+
+    const result = await request.query(query);
+    return result.recordset[0] ?? null;
+  } catch (error) {
+    console.error(
+      "Erreur lors de la récupération de la recherche :",
+      error,
+    );
+    throw error;
+  }
+},
+```
 
 ---
-
-<!-- _class: demo-single -->
 
 ### Démonstration : `findPois`
 
 Lecture des POIs liés + tags (`FOR JSON PATH`).
 
-![](../assets/findPoi.png)
+<!-- ![](../assets/findPoi.png) -->
+```js
+async findPois(searchId) {
+  try {
+  const request = pool.request();
+  request.input("searchId", sql.Int, searchId);
+
+  const query = `
+    SELECT
+      p.id, p.osm_id, p.osm_type, p.name, p.category, p.category_label,
+      p.latitude, p.longitude, p.source,
+      (
+      SELECT t.type, t.value
+      FROM Tags_Pois tp
+      JOIN Tags t ON t.id = tp.id_tag
+      WHERE tp.id_poi = p.id
+      FOR JSON PATH
+      ) AS tags
+    FROM Pois p
+    JOIN Pois_Searches ps ON p.id = ps.id_poi
+    WHERE ps.id_search = @searchId;
+  `;
+
+  const result = await request.query(query);
+```
 
 ---
 
-<!-- _class: demo-single -->
+### Démonstration : `findPois`
+
+```js
+  return result.recordset.map((row) => ({
+    id: row.id,
+    osmType: row.osm_type,
+    osmId: Number(row.osm_id),
+    name: row.name,
+    category: row.category,
+    categoryLabel: row.category_label,
+    latitude: row.latitude,
+    longitude: row.longitude,
+    source: row.source,
+    tags: Object.fromEntries(
+      JSON.parse(row.tags ?? "[]").map((tag) => [tag.type, tag.value]),
+    ),
+  }));
+  } catch (error) {
+    console.error("Erreur lors de la récupération des POIs :", error);
+    throw error;
+  }
+},
+```
+
+---
 
 ### Démonstration : table `Searches` (BDD)
 
 **Extension SQL Server (`mssql`)** → vérification de la recherche enregistrée et du statut `TERMINE`.
 
-![](../assets/searches.png)
+![w:1100](../assets/searches.png)
 
 ---
-
-<!-- _class: demo-single -->
 
 ### Démonstration : table `Pois` (BDD)
 
 **Extension SQL Server (`mssql`)** → consultation des points d'intérêt sauvegardés en base.
 
-![](../assets/pois.png)
+![w:1100 table](../assets/pois.png)
 
 <!--
 Notes pour l'oral :
