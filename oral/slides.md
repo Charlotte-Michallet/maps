@@ -477,26 +477,89 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 ### Performances
 
-### Performances : méthode et avant optimisation
+#### Méthode de mesure
 
-- **3 niveaux mesurés** : Front (affichage complet), Node (`serverDurationMs`), SGBD (`SET STATISTICS TIME ON`) sur 5 adresses (OSM vs cache SQL)
-- **Goulot identifié** : `findSavedClusters` pesait **70 à 80 %** du temps SQL (recalcul de `ROUND` à chaque cluster)
-- **Impact initial** : cache seulement **1,4 à 2,2×** plus rapide qu'OSM côté Node sur les zones denses, et OSM très variable selon Overpass
+**3 niveaux mesurés** : 
+
+| | | |
+| --- | --- | --- |
+| Front | Chronomètre affiché par DriveSpot | Tout le parcours : **du clic sur « Analyser la zone »** jusqu'à **l'affichage complet de la carte** |
+| Node | `serverDurationMs` dans la réponse de l'API | Uniquement le **traitement serveur** |
+| SGBD | `SET STATISTICS TIME ON` dans DBeaver | Uniquement le **temps d'exécution de chaque requête SQL** dans SQL Server |
+
+=> sur *5 adresses* (OSM vs cache SQL)
 
 ---
 
-### Performances : optimisation et résultats
+### Performances
 
-| Adresse                        | `findSavedClusters` avant → après | Total SQL avant → après    | Gain Front (OSM → cache après) |
-| ------------------------------ | --------------------------------- | -------------------------- | ------------------------------ |
-| Place de la Comédie            | 624 ms → **31 ms** (×20)          | 783 ms → **181 ms** (×4,3) | **2,6×** plus rapide           |
-| Place Charles Béraudier        | 483 ms → **27 ms** (×18)          | 641 ms → **232 ms** (×2,8) | **2,6×** plus rapide           |
-| Rue du Dauphiné                | 310 ms → **14 ms** (×22)          | 442 ms → **145 ms** (×3,0) | **3,1×** plus rapide           |
-| Place Bayère (Dardilly)        | 72 ms → **2 ms** (×36)            | 90 ms → **18 ms** (×5,0)   | **5,7×** plus rapide           |
-| Place de la Mairie (St-Martin) | 26 ms → **1 ms** (×26)            | 34 ms → **10 ms** (×3,4)   | **4,3×** plus rapide           |
+#### Adresses testées
 
+| n° | Adresse | POIs | Clusters |
+|---|---|---| --- |
+| 1 | Place Charles Béraudier, Lyon | 4 959 | 138 |
+| 2 | Place de la Comédie, Lyon | 4 307 | 145 |
+| 3 | Rue du Dauphiné, Lyon | 3 500 | 85 |
+| 4 | Place Bayère, Dardilly | 478 | 17 |
+| 5 | Place de la Mairie, Saint-Martin-en-Haut | 192 | 7 |
+
+=> Nous retiendrons que : 
+- Place Charles Béraudier, Lyon
+- Place de la Mairie, Saint-Martin-en-Haut
+
+---
+
+### Performances mesurées : Front
+
+#### Source OSM (ms)
+
+| Adresse | POIs | Charlotte moy. | Magali moy. | Écart |
+| --- | --- | --- | --- | --- |
+| Place Charles Béraudier, Lyon | 4 959 | 8 971 | 1 376 | 6.5x plus |
+| Place de la Mairie, Saint-Martin-en-Haut | 192 | 7 566 | 864 | 8.8x plus |
+
+#### Source cache SQL (ms)
+
+| Adresse | Charlotte moy. | Magali moy. | Écart |
+| --- | --- | --- | --- |
+| Place Charles Béraudier, Lyon | 503 | 835 | 1.7x moins |
+| Place de la Mairie, Saint-Martin-en-Haut | 118 | 210 | 1.8x moins |
+
+**=> Limite :** Dépend fortement de la machine et des influences externes
+
+---
+
+### Performances mesurées : SGBD
+
+#### Avant optimisation
+
+| Adresse | `findPois` moy. | `findSavedClusters` moy. | Total SQL moy. |
+| --- | --- | --- | --- | 
+| Place Charles Béraudier, Lyon | 158 | 483 | 641 |
+| Place de la Mairie, Saint-Martin-en-Haut | 8 | 26 | 34 |
+
+#### Après optimisation
+
+| Adresse | `findPois` moy. | `findSavedClusters` moy. | Total SQL moy. |
+| --- | --- | --- | --- | 
+| Place Charles Béraudier, Lyon | 205 | 27 | 232 |
+| Place de la Mairie, Saint-Martin-en-Haut | 9 | 1 | 10 |
+
+---
+
+### Performances
+
+- **Goulot identifié** : `findSavedClusters` pesait **70 à 80 %** du temps SQL (recalcul de `ROUND` à chaque cluster)
+- **Impact initial** : cache seulement **1,4 à 2,2×** plus rapide qu'OSM côté Node sur les zones denses, et OSM très variable selon Overpass
 - **Optimisation** : stockage de `id_cluster` dans `Pois_Searches` + index `(id_search, id_cluster)` via le trigger
-- **Nouveaux goulots** : `findPois` (83–90 % du temps SQL restant) et rendu navigateur (~140–190 ms fixes)
+- **Notes** : côté navigateur, il reste un coût d'environ 140 à 190 ms
+
+**Comparatif : Cache vs OSM**
+
+| Adresse | Front : OSM -> cache | Node : OSM -> cache |
+| --- | --- | --- |
+| Place Charles Béraudier, Lyon |  2.6x + rapide | 3.2x + rapide |
+| Place de la Mairie, Saint-Martin-en-Haut | 4.3x + rapide | 48x + rapide |
 
 ---
 
