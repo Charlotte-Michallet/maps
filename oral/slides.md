@@ -749,3 +749,10 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 - **Mise en place, temps d'apprentissage nécessaire et prise en main complexes** : installation, configuration Node.js, syntaxe T-SQL et lots `GO` demandent plus de temps d'apprentissage qu'une base légère
 - **Très intéressant pédagogiquement** : permet de pratiquer un vrai SGBD client-serveur avec transactions, index composites et triggers
 - **Pertinent si le projet grandit** : fort potentiel avec beaucoup de volume, de nombreux utilisateurs simultanés ou en contexte entreprise
+
+---
+
+<!-- _header: 'Développement SQL & NoSQL' -->
+<!-- _class: end -->
+
+# Merci de nous avoir écouté !

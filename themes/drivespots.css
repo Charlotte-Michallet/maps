@@ -266,6 +266,21 @@ section.start {
   background-image: none; /* pas de petit logo : on l'affiche en grand */
 }
 
+section.end {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(
+    --navy
+  );
+  color: #ffffff;
+}
+
+section.end h1 {
+  color: #ffffff;
+}
+
 /* grand logo au-dessus du titre */
 section.start::before {
   content: "";
