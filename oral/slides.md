@@ -13,7 +13,7 @@ footer: Magali MAI & Charlotte MICHALLET-FERRIER
 <!-- _header: 'Développement SQL & NoSQL' -->
 <!-- _class: start -->
 
-# TP DriveSpots SQL Server
+# TP DriveSpots avec SQL Server
 
 ---
 
@@ -295,11 +295,63 @@ Comparatif selon l'OS
 
 ---
 
-3. **Code & SQL — à ouvrir dans l'ordre** :
-    - `saveSearch` : insertion recherche/POIs et passage à `'TERMINE'` (déclenchement du calcul/stockage des clusters)
-    - `findSearch` : recherche en cache par clé (`coordinates`)
-    - `findPois` : lecture des POIs liés + tags (`FOR JSON PATH`)
-4. **Base (DBeaver / VS Code MSSQL)** : coup d'œil rapide sur `Searches` (`TERMINE`), `Clusters` et `Pois_Searches.id_cluster`
+<!-- _class: demo-single -->
+
+### Démonstration : `saveSearch` (transaction & création)
+
+**3. Code & SQL** : ouverture transaction, insertion recherche (`SCOPE_IDENTITY()`) et POIs.
+
+![](<../assets/saveSearch%20(1).png>)
+
+---
+
+<!-- _class: demo-single -->
+
+### Démonstration : `saveSearch` (passage à `TERMINE`)
+
+Passage à `'TERMINE'` (déclenchement du calcul/stockage des clusters), `commit()` et gestion d'erreurs.
+
+![](<../assets/saveSearch%20(5).png>)
+
+---
+
+<!-- _class: demo-single -->
+
+### Démonstration : `findSearch`
+
+Recherche en cache par clé (`coordinates`).
+
+![](../assets/findSearch.png)
+
+---
+
+<!-- _class: demo-single -->
+
+### Démonstration : `findPois`
+
+Lecture des POIs liés + tags (`FOR JSON PATH`).
+
+![](../assets/findPoi.png)
+
+---
+
+<!-- _class: demo-single -->
+
+### Démonstration : table `Searches` (BDD)
+
+**Extension SQL Server (`mssql`)** → vérification de la recherche enregistrée et du statut `TERMINE`.
+
+![](../assets/searches.png)
+
+---
+
+<!-- _class: demo-single -->
+
+### Démonstration : table `Pois` (BDD)
+
+**Extension SQL Server (`mssql`)** → consultation des points d'intérêt sauvegardés en base.
+
+![](../assets/pois.png)
 
 <!--
 Notes pour l'oral :
@@ -479,8 +531,8 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 - **Prise en main** : temps d'apprentissage assez long
 - **T-SQL verbeux et exigeant** : requêtes et triggers parfois lourds à écrire/déboguer, `GO` entre les lots DDL, blocs à exécuter séparément, pas de type `ENUM`
 - **Connexion et portabilité** : configuration Node.js plus délicate (paramètres à séparer plutôt qu'une simple URI) et syntaxe très liée à SQL Server
-      <!--
-      Notes pour l'oral :
+    <!--
+    Notes pour l'oral :
 - Insister sur le coût en production dès qu'on sort des éditions gratuites (Developer réservé au dev/test, Express limité à 10 Go et ressources réduites).
 - Partager les galères concrètes de prise en main (Docker, lots GO, paramètres de connexion Node).
   -->
