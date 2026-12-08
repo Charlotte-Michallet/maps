@@ -9,87 +9,87 @@
 
 /* ---------- Palette ---------- */
 :root {
-  --ink: #0b1d2d; /* texte principal (marine) */
-  --muted: #63717f; /* texte secondaire */
-  --paper: #f4f6f8; /* fond clair */
-  --card: #ffffff;
-  --line: #dce2e8; /* bordures */
-  --navy: #0b1d2d;
-  --navy-soft: #e8eef3;
-  --red: #ec171c; /* couleur de marque */
-  --red-dark: #c7090f;
-  --red-soft: #fff0f0;
-  --amber: #e59b00;
-  --amber-soft: #fff3d6;
+    --ink: #0b1d2d; /* texte principal (marine) */
+    --muted: #63717f; /* texte secondaire */
+    --paper: #f4f6f8; /* fond clair */
+    --card: #ffffff;
+    --line: #dce2e8; /* bordures */
+    --navy: #0b1d2d;
+    --navy-soft: #e8eef3;
+    --red: #ec171c; /* couleur de marque */
+    --red-dark: #c7090f;
+    --red-soft: #fff0f0;
+    --amber: #e59b00;
+    --amber-soft: #fff3d6;
 }
 
 /* ---------- Slide ---------- */
 section {
-  width: 1280px;
-  height: 720px;
-  /* padding identique au thème par défaut : laisse la place au header/footer */
-  padding: 78.5px;
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  font-size: 29px;
-  line-height: 1.4;
-  color: var(--ink);
-  /* logo en haut à droite de chaque slide
+    width: 1280px;
+    height: 720px;
+    /* padding identique au thème par défaut : laisse la place au header/footer */
+    padding: 78.5px;
+    font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        sans-serif;
+    font-size: 29px;
+    line-height: 1.4;
+    color: var(--ink);
+    /* logo en haut à droite de chaque slide
    * (chemin relatif au fichier .md : oral/slides.md -> ../assets) */
-  background: var(--card) url("../assets/drivespots-logo.png") no-repeat right
-    30px top 14px / 90px auto;
-  /* liseré rouge en haut, comme l'en-tête de l'appli */
-  border-top: 6px solid var(--red);
+    background: var(--card) url("../assets/drivespots-logo.png") no-repeat right
+        30px top 14px / 90px auto;
+    /* liseré rouge en haut, comme l'en-tête de l'appli */
+    border-top: 6px solid var(--red);
 }
 
 /* ---------- Titres ---------- */
 h1,
 h2,
 h3 {
-  margin: 0 0 0.5em;
-  color: var(--navy);
-  font-weight: 750;
+    margin: 0 0 0.5em;
+    color: var(--navy);
+    font-weight: 750;
 }
 
 h1 {
-  font-size: 1.8em;
+    font-size: 1.8em;
 }
 
 /* petit trait rouge sous le titre principal */
 h3::after {
-  content: "";
-  display: block;
-  width: 80px;
-  height: 4px;
-  margin-top: 0.3em;
-  background: var(--red);
+    content: "";
+    display: block;
+    width: 80px;
+    height: 4px;
+    margin-top: 0.3em;
+    background: var(--red);
 }
 
 h2 {
-  font-size: 1.8em;
+    font-size: 1.8em;
 }
 
 h3 {
-  font-size: 1.15em;
-  margin-bottom: 1em;
+    font-size: 1.15em;
+    margin-bottom: 1em;
 }
 
 h4 {
-  font-size: 0.9em;
-  color: var(--red);
-  /* espace au-dessus / en dessous du h4 (modifie 0 pour en remettre) */
-  margin: 1.25em 0 0.25em;
+    font-size: 0.9em;
+    color: var(--red);
+    /* espace au-dessus / en dessous du h4 (modifie 0 pour en remettre) */
+    margin: 1.25em 0 0.25em;
 }
 
 /* l'élément juste après un h4 (paragraphe, liste…) n'a pas d'espace au-dessus */
 h4 + * {
-  margin-top: 0;
+    margin-top: 0;
 }
 
 /* ---------- Texte ---------- */
@@ -97,65 +97,65 @@ h4 + * {
 p,
 ul,
 ol {
-  font-size: 0.8em;
+    font-size: 0.8em;
 }
 
 /* listes imbriquées : on garde la même taille (sinon 0.8 × 0.8 = plus petit) */
 li ul,
 li ol,
 li p {
-  font-size: 1em;
+    font-size: 1em;
 }
 
 a {
-  color: var(--red);
+    color: var(--red);
 }
 
 strong {
-  color: var(--red-dark);
+    color: var(--red-dark);
 }
 
 ul li::marker,
 ol li::marker {
-  color: var(--red);
+    color: var(--red);
 }
 
 blockquote {
-  margin: 0.5em 0;
-  padding: 0.4em 1em;
-  border-left: 5px solid var(--red);
-  background: var(--red-soft);
-  color: var(--ink);
+    margin: 0.5em 0;
+    padding: 0.4em 1em;
+    border-left: 5px solid var(--red);
+    background: var(--red-soft);
+    color: var(--ink);
 }
 
 /* ---------- Code ---------- */
 code {
-  padding: 0.1em 0.3em;
-  background: var(--navy-soft);
-  color: var(--navy);
-  font-size: 0.9em;
+    padding: 0.1em 0.3em;
+    background: var(--navy-soft);
+    color: var(--navy);
+    font-size: 0.9em;
 }
 
 pre {
-  margin: 0;
-  padding: 0.6em 1em;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--red);
-  background: var(--paper);
-  /* taille du texte des blocs de code : baisse cette valeur si ça déborde */
-  font-size: 0.47em;
-  line-height: 1.25;
+    margin: 0;
+    padding: 0.6em 1em;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--red);
+    background: var(--paper);
+    /* taille du texte des blocs de code : baisse cette valeur si ça déborde */
+    font-size: 0.47em;
+    line-height: 1.25;
 }
 
 pre code {
-  padding: 0;
-  background: none;
-  font-size: 1em; /* sinon 0.9em de `code` s'ajoute aux 0.55em de `pre` */
+    padding: 0;
+    background: none;
+    font-size: 1em; /* sinon 0.9em de `code` s'ajoute aux 0.55em de `pre` */
 }
 
 /* variante pour les très longs extraits : <!-- _class: small-code --> */
 section.small-code pre {
-  font-size: 0.45em;
+    font-size: 0.45em;
 }
 
 /* ---------- Coloration syntaxique ----------
@@ -165,59 +165,59 @@ section.small-code pre {
 .hljs-attr,
 .hljs-attribute,
 .hljs-property {
-  color: var(--navy); /* clés JSON */
-  font-weight: 700;
+    color: var(--navy); /* clés JSON */
+    font-weight: 700;
 }
 
 .hljs-string {
-  color: #1a7f37; /* textes */
+    color: #1a7f37; /* textes */
 }
 
 .hljs-number,
 .hljs-literal {
-  color: var(--red-dark); /* nombres, true / false / null */
+    color: var(--red-dark); /* nombres, true / false / null */
 }
 
 .hljs-keyword,
 .hljs-built_in,
 .hljs-type {
-  color: var(--red); /* mots-clés SQL, JS… */
-  font-weight: 700;
+    color: var(--red); /* mots-clés SQL, JS… */
+    font-weight: 700;
 }
 
 .hljs-comment {
-  color: var(--muted);
-  font-style: italic;
+    color: var(--muted);
+    font-style: italic;
 }
 
 .hljs-punctuation {
-  color: var(--muted);
+    color: var(--muted);
 }
 
 .hljs-title,
 .hljs-function {
-  color: var(--amber);
+    color: var(--amber);
 }
 
 /* ---------- Tableaux ---------- */
 table {
-  border-collapse: collapse;
-  font-size: 0.6em;
+    border-collapse: collapse;
+    font-size: 0.6em;
 }
 
 th {
-  background: var(--navy);
-  color: #ffffff;
+    background: var(--navy);
+    color: #ffffff;
 }
 
 th,
 td {
-  padding: 0.4em 0.8em;
-  border: 1px solid var(--line);
+    padding: 0.4em 0.8em;
+    border: 1px solid var(--line);
 }
 
 tr:nth-child(even) td {
-  background: var(--paper);
+    background: var(--paper);
 }
 
 /* ---------- Header / Footer / Pagination ----------
@@ -226,32 +226,32 @@ tr:nth-child(even) td {
  */
 header,
 footer {
-  position: absolute;
-  left: 30px;
-  right: 30px;
-  margin: 0;
-  font-size: 18px;
-  color: var(--muted);
+    position: absolute;
+    left: 30px;
+    right: 30px;
+    margin: 0;
+    font-size: 18px;
+    color: var(--muted);
 }
 
 header {
-  top: 21px;
-  right: 140px; /* laisse la place au logo */
+    top: 21px;
+    right: 140px; /* laisse la place au logo */
 }
 
 footer {
-  bottom: 21px;
+    bottom: 21px;
 }
 
 /* numéro de page (activé par `paginate: true`) */
 section::after {
-  position: absolute;
-  right: 30px;
-  bottom: 21px;
-  padding: 0;
-  font-size: 22px;
-  font-weight: 750;
-  color: var(--red);
+    position: absolute;
+    right: 30px;
+    bottom: 21px;
+    padding: 0;
+    font-size: 22px;
+    font-weight: 750;
+    color: var(--red);
 }
 
 /* ---------- Variantes de slide ----------
@@ -259,70 +259,100 @@ section::after {
  */
 
 section.start {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background-image: none; /* pas de petit logo : on l'affiche en grand */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background-image: none; /* pas de petit logo : on l'affiche en grand */
 }
 
 /* grand logo au-dessus du titre */
 section.start::before {
-  content: "";
-  width: 360px;
-  height: 229px;
-  margin-bottom: 30px;
-  background: url("../assets/drivespots-logo.png") no-repeat center / contain;
+    content: "";
+    width: 360px;
+    height: 229px;
+    margin-bottom: 30px;
+    background: url("../assets/drivespots-logo.png") no-repeat center / contain;
 }
 
 /* slide de titre / transition : fond marine, texte blanc */
 section.lead {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  background: var(
-    --navy
-  ); /* remplace aussi le logo : le texte noir serait illisible sur le marine */
-  color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: var(
+        --navy
+    ); /* remplace aussi le logo : le texte noir serait illisible sur le marine */
+    color: #ffffff;
 }
 
 section.lead h2 {
-  color: #ffffff;
+    color: #ffffff;
 }
 
 section.lead header,
 section.lead footer {
-  color: rgb(255 255 255 / 70%);
+    color: rgb(255 255 255 / 70%);
 }
 
 /* --------- Images ------------ */
 
 img[alt~="mcd"] {
-  position: absolute;
-  right: 0em;
-  top: 0em;
+    position: absolute;
+    right: 0em;
+    top: 0em;
 }
 
 img[alt~="mld"] {
-  position: absolute;
-  right: 3em;
-  top: 7em;
+    position: absolute;
+    right: 3em;
+    top: 7em;
 }
 
 img[alt~="sequence"] {
-  position: absolute;
-  top: 5.8em;
-  left: 5.5rem;
+    position: absolute;
+    top: 5.8em;
+    left: 5.5rem;
 }
 
 img[alt~="sqlserver"] {
-  position: absolute;
-  top: 8em;
-  right: 5rem;
+    position: absolute;
+    top: 8em;
+    right: 5rem;
 }
 
 img[alt~="connection"] {
-  position: absolute;
-  top: 12em;
-  left: 6rem;
+    position: absolute;
+    top: 12em;
+    left: 6rem;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    height: 460px;
+    align-items: center;
+}
+
+.demo-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px; /* rapproche le texte et l'image */
+    height: 100%;
+}
+
+.demo-col p {
+    margin: 0;
+    font-size: 0.72em;
+    line-height: 1.3;
+}
+
+.demo-col img {
+    width: 100%;
+    max-height: 350px;
+    object-fit: contain;
+    border: 1px solid var(--line);
+    border-radius: 4px;
 }

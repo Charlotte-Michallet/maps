@@ -1,6 +1,6 @@
 ---
 marp: true
-# size: 16:9
+size: 16:9
 theme: drivespots
 paginate: true
 title: DriveSpot avec SQL Server
@@ -26,25 +26,36 @@ footer: Magali MAI & Charlotte MICHALLET-FERRIER
 ### Présentation du SGBD
 
 #### Nom
+
 Microsoft SQL Server
 
 #### Année de création
+
 Première version sortie le 24 avril 1989
 
 #### Logiciel propriétaire
+
 - Code source appartenant à Microsoft
 - Éditions complètes payantes <br>(standard ou entreprise)
 
 ![w:400 sqlserver](../assets/microsoft-sql-server.png)
+
+<!--
+Notes :
+- SGBD historique créé en 1989, développé par Microsoft.
+- Point important : logiciel propriétaire, avec des éditions gratuites pour débuter/développer mais des licences coûteuses dès qu'on passe sur des éditions complètes en entreprise.
+-->
 
 ---
 
 ### Présentation du SGBD
 
 #### Modèle de données
+
 Système de gestion de base de données relationnel
 
 #### Principe de fonctionnement
+
 - Architecture client-serveur : l'appli envoie <br>ses requêtes au serveur
 - Langage **T-SQL** (Transact-SQL) : SQL <br>standard + extensions Microsoft
 - Logique native : variables, `IF` / `WHILE`, <br>`TRY…CATCH`, procédures stockées
@@ -52,6 +63,13 @@ Système de gestion de base de données relationnel
 - Types précis : `DATETIME2`, `NVARCHAR` <br>(Unicode), `DECIMAL(9,6)` (coordonnées GPS)
 
 ![w:400 sqlserver](../assets/microsoft-sql-server.png)
+
+<!--
+Notes :
+- Moteur & mémoire : SQL Server exécute les requêtes via un optimiseur qui génère un plan d'exécution, réutilisable via le cache de plans, et le buffer pool garde les pages de données en RAM pour éviter de relire le disque à chaque fois (d'où la différence entre un premier appel et les suivants + garanties ACID).
+- Particularités T-SQL : lots séparés par GO, tables virtuelles inserted et deleted dans les triggers AFTER UPDATE, syntaxe propre (TOP, IDENTITY, CROSS APPLY, FOR JSON PATH) et absence de type ENUM natif.
+- Intégration : conteneur Docker pour SQL Server + connexion depuis Node.js (et outils comme DBeaver / VS Code MSSQL).
+-->
 
 ---
 
@@ -166,6 +184,7 @@ Système de gestion de base de données relationnel
 <!-- _class: lead -->
 
 ## Utilisation de SQL Server
+
 Comparatif selon l'OS
 
 ---
@@ -174,28 +193,29 @@ Comparatif selon l'OS
 
 #### Lancer une BDD SQL Server sur sa machine
 
-| Méthode | Windows | Linux | macOS | Prix |
-| --- | --- | --- | --- | --- |
-| Installeur natif | ✔ | ✔ (Ubuntu, RHEL, SLES) | ✘ | Gratuit (Developer / Express) |
-| LocalDB | ✔ | ✘ | ✘ | Gratuit |
-| Docker / Podman | ✔ (via WSL2) | ✔ | ✔ (émulé sur Apple Silicon) | Gratuit |
-| WSL2 + paquet Linux | ✔ | ✘ | ✘ | Gratuit |
-| VM Windows | ✔ | ✔ | ✘ (non supporté sur Apple Silicon) | Gratuit + licence Windows |
-| Cloud (Azure SQL) | ✔ | ✔ | ✔ | Offre gratuite (32 Go), puis à l'usage |
+| Méthode             | Windows      | Linux                  | macOS                              | Prix                                   |
+| ------------------- | ------------ | ---------------------- | ---------------------------------- | -------------------------------------- |
+| Installeur natif    | ✔            | ✔ (Ubuntu, RHEL, SLES) | ✘                                  | Gratuit (Developer / Express)          |
+| LocalDB             | ✔            | ✘                      | ✘                                  | Gratuit                                |
+| Docker / Podman     | ✔ (via WSL2) | ✔                      | ✔ (émulé sur Apple Silicon)        | Gratuit                                |
+| WSL2 + paquet Linux | ✔            | ✘                      | ✘                                  | Gratuit                                |
+| VM Windows          | ✔            | ✔                      | ✘ (non supporté sur Apple Silicon) | Gratuit + licence Windows              |
+| Cloud (Azure SQL)   | ✔            | ✔                      | ✔                                  | Offre gratuite (32 Go), puis à l'usage |
 
 ---
 
 ### Utilisation de SQL Server
 
 #### Les différentes éditions de SQL server
+
 (la licence ne dépend pas de la méthode d'installation)
 
-| Édition | Usage autorisé | Limites | Prix |
-| --- | --- | --- | --- |
-| Developer | Dev et tests uniquement | Aucune (= Enterprise) | Gratuit |
-| Express | Tout, y compris production | 10 Go / base, CPU et RAM réduits | Gratuit |
-| Standard | Production | Cœurs et RAM limités | ~3 500 à 4 000 € / 2 cœurs |
-| Enterprise | Production critique | Aucune | ~13 000 à 15 000 € / 2 cœurs |
+| Édition    | Usage autorisé             | Limites                          | Prix                         |
+| ---------- | -------------------------- | -------------------------------- | ---------------------------- |
+| Developer  | Dev et tests uniquement    | Aucune (= Enterprise)            | Gratuit                      |
+| Express    | Tout, y compris production | 10 Go / base, CPU et RAM réduits | Gratuit                      |
+| Standard   | Production                 | Cœurs et RAM limités             | ~3 500 à 4 000 € / 2 cœurs   |
+| Enterprise | Production critique        | Aucune                           | ~13 000 à 15 000 € / 2 cœurs |
 
 ---
 
@@ -203,17 +223,17 @@ Comparatif selon l'OS
 
 #### Interface d'interaction avec le SGBD
 
-| Outil | Éditeur | Windows | Linux | macOS | Prix |
-| --- | --- | --- | --- | --- | --- |
-| SSMS | Microsoft | ✔ | ✘ | ✘ | Gratuit |
-| VS Code + MSSQL | Microsoft | ✔ | ✔ | ✔ | Gratuit |
-| sqlcmd, bcp, SqlPackage | Microsoft | ✔ | ✔ | ✔ | Gratuit |
-| Query editor Azure | Microsoft | ✔ | ✔ | ✔ | Gratuit (Azure SQL uniquement) |
-| DBeaver | Tiers | ✔ | ✔ | ✔ | Community gratuite, PRO payante |
-| DataGrip | JetBrains | ✔ | ✔ | ✔ | Payant (gratuit étudiants) |
-| DbVisualizer | Tiers | ✔ | ✔ | ✔ | Gratuit limité, Pro payant |
-| TablePlus | Tiers | ✔ | ✔ | ✔ | Gratuit limité, licence payante |
-| HeidiSQL | Tiers | ✔ | ✘ (Wine) | ✘ | Gratuit |
+| Outil                   | Éditeur   | Windows | Linux    | macOS | Prix                            |
+| ----------------------- | --------- | ------- | -------- | ----- | ------------------------------- |
+| SSMS                    | Microsoft | ✔       | ✘        | ✘     | Gratuit                         |
+| VS Code + MSSQL         | Microsoft | ✔       | ✔        | ✔     | Gratuit                         |
+| sqlcmd, bcp, SqlPackage | Microsoft | ✔       | ✔        | ✔     | Gratuit                         |
+| Query editor Azure      | Microsoft | ✔       | ✔        | ✔     | Gratuit (Azure SQL uniquement)  |
+| DBeaver                 | Tiers     | ✔       | ✔        | ✔     | Community gratuite, PRO payante |
+| DataGrip                | JetBrains | ✔       | ✔        | ✔     | Payant (gratuit étudiants)      |
+| DbVisualizer            | Tiers     | ✔       | ✔        | ✔     | Gratuit limité, Pro payant      |
+| TablePlus               | Tiers     | ✔       | ✔        | ✔     | Gratuit limité, licence payante |
+| HeidiSQL                | Tiers     | ✔       | ✘ (Wine) | ✘     | Gratuit                         |
 
 ---
 
@@ -255,9 +275,35 @@ Comparatif selon l'OS
 
 ---
 
-### Démonstration et extrait de code
+<!-- _class: compact -->
 
-<!-- Écrire le plan de démo : actions navigateurs et quels fichiers et flows ouvrir, je pense la requête de saveSearch, findSearch et findPois  -->
+### Démonstration : comparaison OSM vs Cache SQL
+
+<div class="demo-grid">
+  <div class="demo-col">
+    <p><strong>1. recherche (OSM)</strong> : <em>Place de la Comédie, Lyon</em> → appel Overpass, carte/clusters et <code>serverDurationMs</code></p>
+    <img src="../assets/recherche1.png" alt="Recherche OSM">
+  </div>
+  <div class="demo-col">
+    <img src="../assets/rechercheBdd1.png" alt="Recherche Cache SQL">
+    <p><strong>2. recherche (Cache SQL)</strong> : <strong>même adresse</strong> → lecture directe en base et gain de temps</p>
+  </div>
+</div>
+
+---
+
+3. **Code & SQL — à ouvrir dans l'ordre** :
+    - `saveSearch` : insertion recherche/POIs et passage à `'TERMINE'` (déclenchement du calcul/stockage des clusters)
+    - `findSearch` : recherche en cache par clé (`coordinates`)
+    - `findPois` : lecture des POIs liés + tags (`FOR JSON PATH`)
+4. **Base (DBeaver / VS Code MSSQL)** : coup d'œil rapide sur `Searches` (`TERMINE`), `Clusters` et `Pois_Searches.id_cluster`
+
+<!--
+Notes pour l'oral :
+- Annoncer le plan avant de switcher sur le navigateur/code afin que le jury suive facilement.
+- Garder une adresse de secours en tête au cas où Overpass répond lentement le jour J.
+- Montrer d'abord le résultat côté appli, puis aller droit aux 3 points de code (saveSearch -> findSearch -> findPois).
+-->
 
 ---
 
@@ -287,13 +333,13 @@ Comparatif selon l'OS
 
 #### De la boucle JS à une requête SQL
 
-| Étape JS (boucle sur chaque POI) | Équivalent SQL (en une requête) |
-| --- | --- |
+| Étape JS (boucle sur chaque POI)  | Équivalent SQL (en une requête)            |
+| --------------------------------- | ------------------------------------------ |
 | Arrondir lat / long à 3 décimales | `ROUND(latitude, 3)` dans un `CROSS APPLY` |
-| Construire la clé `lat:long` | `CONCAT(grid_lat, ':', grid_lon)` |
-| Regrouper dans un dictionnaire | `GROUP BY` sur la clé de case |
-| Garder ≥ 3 catégories différentes | `HAVING COUNT(DISTINCT category) >= 3` |
-| Centre du cluster | `AVG(latitude)`, `AVG(longitude)` |
+| Construire la clé `lat:long`      | `CONCAT(grid_lat, ':', grid_lon)`          |
+| Regrouper dans un dictionnaire    | `GROUP BY` sur la clé de case              |
+| Garder ≥ 3 catégories différentes | `HAVING COUNT(DISTINCT category) >= 3`     |
+| Centre du cluster                 | `AVG(latitude)`, `AVG(longitude)`          |
 
 Pas de boucle : SQL Server traite tous les POI de la recherche d'un coup.
 
@@ -305,13 +351,13 @@ Pas de boucle : SQL Server traite tous les POI de la recherche d'un coup.
 
 ```sql
 WITH poiCells AS (                     -- chaque POI placé dans sa case
-  SELECT 
+  SELECT
     p.category, p.latitude, p.longitude, cell.grid_lat, cell.grid_lon,
     CONCAT(cell.grid_lat, ':', cell.grid_lon) AS id_cluster
   FROM Pois p
   JOIN Pois_Searches ps ON ps.id_poi = p.id
   CROSS APPLY (
-    SELECT 
+    SELECT
       CAST(ROUND(p.latitude, 3)  AS DECIMAL(9,3)) AS grid_lat,
       CAST(ROUND(p.longitude, 3) AS DECIMAL(9,3)) AS grid_lon
   ) cell
@@ -320,7 +366,7 @@ WITH poiCells AS (                     -- chaque POI placé dans sa case
 INSERT INTO Clusters (
   id, latitude, longitude, grid_latitude, grid_longitude, category_count, count, id_search
 )
-SELECT 
+SELECT
   id_cluster, AVG(latitude), AVG(longitude), grid_lat, grid_lon,
   COUNT(DISTINCT category), COUNT(*), @searchId
 FROM poiCells
@@ -337,7 +383,8 @@ HAVING COUNT(DISTINCT category) >= 3;  -- filtre sur les groupes, pas les lignes
 - **Table `Clusters`** : une ligne par cluster et par recherche (clé primaire `(id_search, id)`, avec `id` = `"46.333:6.370"`)
 - **Colonne `Pois_Searches.id_cluster`** : le cluster de chaque POI (`NULL` si sa case n'est pas un cluster), remplie par un `UPDATE … LEFT JOIN Clusters`
 
-*Pourquoi stocker plutôt que recalculer ?*
+_Pourquoi stocker plutôt que recalculer ?_
+
 - Calcul fait **une seule fois**, quand l'import est terminé
 - À la lecture, plus aucun `ROUND` : <br>`WHERE id_cluster = …` utilise l'index `IX_Pois_Searches_Cluster`
 - Recalcul possible : `DELETE` des anciens clusters, puis nouvel `INSERT`
@@ -375,6 +422,27 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 ### Performances
 
+### Performances : méthode et avant optimisation
+
+- **3 niveaux mesurés** : Front (affichage complet), Node (`serverDurationMs`), SGBD (`SET STATISTICS TIME ON`) sur 5 adresses (OSM vs cache SQL)
+- **Goulot identifié** : `findSavedClusters` pesait **70 à 80 %** du temps SQL (recalcul de `ROUND` à chaque cluster)
+- **Impact initial** : cache seulement **1,4 à 2,2×** plus rapide qu'OSM côté Node sur les zones denses, et OSM très variable selon Overpass
+
+---
+
+### Performances : optimisation et résultats
+
+| Adresse                        | `findSavedClusters` avant → après | Total SQL avant → après    | Gain Front (OSM → cache après) |
+| ------------------------------ | --------------------------------- | -------------------------- | ------------------------------ |
+| Place de la Comédie            | 624 ms → **31 ms** (×20)          | 783 ms → **181 ms** (×4,3) | **2,6×** plus rapide           |
+| Place Charles Béraudier        | 483 ms → **27 ms** (×18)          | 641 ms → **232 ms** (×2,8) | **2,6×** plus rapide           |
+| Rue du Dauphiné                | 310 ms → **14 ms** (×22)          | 442 ms → **145 ms** (×3,0) | **3,1×** plus rapide           |
+| Place Bayère (Dardilly)        | 72 ms → **2 ms** (×36)            | 90 ms → **18 ms** (×5,0)   | **5,7×** plus rapide           |
+| Place de la Mairie (St-Martin) | 26 ms → **1 ms** (×26)            | 34 ms → **10 ms** (×3,4)   | **4,3×** plus rapide           |
+
+- **Optimisation** : stockage de `id_cluster` dans `Pois_Searches` + index `(id_search, id_cluster)` via le trigger
+- **Nouveaux goulots** : `findPois` (83–90 % du temps SQL restant) et rendu navigateur (~140–190 ms fixes)
+
 ---
 
 <!-- _class: lead -->
@@ -384,6 +452,13 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 ---
 
 ### Avantages du SGBD pour DriveSpots
+
+- **Performances & cache** : plans de requêtes mis en cache et moteur rapide
+- **Indexation avancée** : index composites (ex. `(id_search, id_cluster)`) accélérant fortement les lectures ciblées
+- **Transactions et fiabilité (ACID)** : cohérence garantie lors des opérations groupées (import + trigger)
+- **Richesse du T-SQL & automatisation** : variables, logique native, triggers, procédures et vues pour maintenir les données à jour côté base
+- **Sécurité et droits** : gestion fine des utilisateurs, rôles et accès au-delà d'un usage local
+- **Outils et écosystème** : connexion simple via VS Code (MSSQL) et DBeaver ; moteur complet pour les projets d'entreprise
 
 ---
 
@@ -395,6 +470,18 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 ### Inconvénients du SGBD pour DriveSpots
 
+- **Poids et lourdeur** : installation lourde (~6 Go), un peu plus léger en Docker (~2,34 Go)
+- **Coût** : licences élevées en entreprise pour l'écosystème Microsoft complet.
+- **Docker** : mise en route parfois longue ou capricieuse avec Docker
+- **Prise en main** : temps d'apprentissage assez long
+- **T-SQL verbeux et exigeant** : requêtes et triggers parfois lourds à écrire/déboguer, `GO` entre les lots DDL, blocs à exécuter séparément, pas de type `ENUM`
+- **Connexion et portabilité** : configuration Node.js plus délicate (paramètres à séparer plutôt qu'une simple URI) et syntaxe très liée à SQL Server
+      <!--
+      Notes pour l'oral :
+- Insister sur le coût en production dès qu'on sort des éditions gratuites (Developer réservé au dev/test, Express limité à 10 Go et ressources réduites).
+- Partager les galères concrètes de prise en main (Docker, lots GO, paramètres de connexion Node).
+  -->
+
 ---
 
 <!-- _class: lead -->
@@ -404,3 +491,8 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 ---
 
 ### Bilan du binôme
+
+- **Verdict : surdimensionné et pas adapté à ce petit projet** - moteur trop lourd et trop puissant pour un TP local, malgré son efficacité sur le cache et le calcul SQL des clusters
+- **Mise en place, temps d'apprentissage nécessaire et prise en main complexes** : installation, configuration Node.js, syntaxe T-SQL et lots `GO` demandent plus de temps d'apprentissage qu'une base légère
+- **Très intéressant pédagogiquement** : permet de pratiquer un vrai SGBD client-serveur avec transactions, index composites et triggers
+- **Pertinent si le projet grandit** : fort potentiel avec beaucoup de volume, de nombreux utilisateurs simultanés ou en contexte entreprise
