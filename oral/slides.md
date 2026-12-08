@@ -275,20 +275,23 @@ Comparatif selon l'OS
 
 ---
 
-<!-- _class: compact -->
+<!-- _class: demo-single -->
 
-### Démonstration : comparaison OSM vs Cache SQL
+### Démonstration : 1ʳᵉ recherche (OSM)
 
-<div class="demo-grid">
-  <div class="demo-col">
-    <p><strong>1. recherche (OSM)</strong> : <em>Place de la Comédie, Lyon</em> → appel Overpass, carte/clusters et <code>serverDurationMs</code></p>
-    <img src="../assets/recherche1.png" alt="Recherche OSM">
-  </div>
-  <div class="demo-col">
-    <img src="../assets/rechercheBdd1.png" alt="Recherche Cache SQL">
-    <p><strong>2. recherche (Cache SQL)</strong> : <strong>même adresse</strong> → lecture directe en base et gain de temps</p>
-  </div>
-</div>
+**Place de la Comédie, Lyon** → appel Overpass, affichage carte/clusters et mesure de `serverDurationMs`.
+
+![](../assets/recherche1.png)
+
+---
+
+<!-- _class: demo-single -->
+
+### Démonstration : 2ᵉ recherche (Cache SQL)
+
+**Même adresse** → lecture directe en base SQL Server et gain de temps.
+
+![](../assets/rechercheBdd1.png)
 
 ---
 
