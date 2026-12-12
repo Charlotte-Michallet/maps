@@ -5,7 +5,7 @@ paginate: true
 title: DriveSpot avec SQL Server
 author: Magali MAI & Charlotte MICHALLET-FERRIER
 lang: fr
-header: TP DriveSpot SQL Server – Développement SQL & NoSQL
+header: TP DriveSpots SQL Server – Développement SQL & NoSQL
 footer: Magali MAI & Charlotte MICHALLET-FERRIER
 ---
 
@@ -74,7 +74,7 @@ Notes :
 
 <!-- _class: lead -->
 
-## Modèle de données DriveSpot
+## Modèle de données DriveSpots
 
 ---
 
@@ -324,11 +324,11 @@ async saveSearch({ center, bounds, pois }) {
 ### Démonstration : `saveSearch` (transaction & création)
 
 ```js
-    request.input("north", sql.Decimal(9, 6), north);
-    request.input("east", sql.Decimal(9, 6), east);
-    request.input("south", sql.Decimal(9, 6), south);
-    request.input("west", sql.Decimal(9, 6), west);
-    const searchQuery = `
+request.input("north", sql.Decimal(9, 6), north);
+request.input("east", sql.Decimal(9, 6), east);
+request.input("south", sql.Decimal(9, 6), south);
+request.input("west", sql.Decimal(9, 6), west);
+const searchQuery = `
       INSERT INTO Searches (
           latitude, 
           longitude, 
@@ -343,11 +343,11 @@ async saveSearch({ center, bounds, pois }) {
       SELECT SCOPE_IDENTITY() AS searchId
     `;
 
-    const resultSearch = await request.query(searchQuery);
-    const searchId = resultSearch.recordset[0].searchId;
-    console.log(
-      `Recherche enregistrée avec succès! (ID : ${searchId}, Clé : ${searchKey})`,
-    );
+const resultSearch = await request.query(searchQuery);
+const searchId = resultSearch.recordset[0].searchId;
+console.log(
+    `Recherche enregistrée avec succès! (ID : ${searchId}, Clé : ${searchKey})`,
+);
 ```
 
 ---
@@ -360,8 +360,8 @@ Passage à `'TERMINE'` (déclenchement du calcul/stockage des clusters), `commit
     const statusRequest = new sql.Request(transaction);
     statusRequest.input("searchId", sql.Int, searchId);
     await statusRequest.query(`
-      UPDATE Searches 
-      SET status = 'TERMINE' 
+      UPDATE Searches
+      SET status = 'TERMINE'
       WHERE id = @searchId;
     `);
 
@@ -387,6 +387,7 @@ Passage à `'TERMINE'` (déclenchement du calcul/stockage des clusters), `commit
 Recherche en cache par clé (`coordinates`).
 
 <!-- ![](../assets/findSearch.png) -->
+
 ```js
 async findSearch(center) {
   const latitude = center.latitude;
@@ -421,6 +422,7 @@ async findSearch(center) {
 Lecture des POIs liés + tags (`FOR JSON PATH`).
 
 <!-- ![](../assets/findPoi.png) -->
+
 ```js
 async findPois(searchId) {
   try {
@@ -614,15 +616,15 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 #### Méthode de mesure
 
-**3 niveaux mesurés** : 
+**3 niveaux mesurés** :
 
-| | | |
-| --- | --- | --- |
-| Front | Chronomètre affiché par DriveSpot | Tout le parcours : **du clic sur « Analyser la zone »** jusqu'à **l'affichage complet de la carte** |
-| Node | `serverDurationMs` dans la réponse de l'API | Uniquement le **traitement serveur** |
-| SGBD | `SET STATISTICS TIME ON` dans DBeaver | Uniquement le **temps d'exécution de chaque requête SQL** dans SQL Server |
+|       |                                             |                                                                                                     |
+| ----- | ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Front | Chronomètre affiché par DriveSpots          | Tout le parcours : **du clic sur « Analyser la zone »** jusqu'à **l'affichage complet de la carte** |
+| Node  | `serverDurationMs` dans la réponse de l'API | Uniquement le **traitement serveur**                                                                |
+| SGBD  | `SET STATISTICS TIME ON` dans DBeaver       | Uniquement le **temps d'exécution de chaque requête SQL** dans SQL Server                           |
 
-=> sur *5 adresses* (OSM vs cache SQL)
+=> sur _5 adresses_ (OSM vs cache SQL)
 
 ---
 
@@ -630,15 +632,16 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 #### Adresses testées
 
-| n° | Adresse | POIs | Clusters |
-|---|---|---| --- |
-| 1 | Place Charles Béraudier, Lyon | 4 959 | 138 |
-| 2 | Place de la Comédie, Lyon | 4 307 | 145 |
-| 3 | Rue du Dauphiné, Lyon | 3 500 | 85 |
-| 4 | Place Bayère, Dardilly | 478 | 17 |
-| 5 | Place de la Mairie, Saint-Martin-en-Haut | 192 | 7 |
+| n°  | Adresse                                  | POIs  | Clusters |
+| --- | ---------------------------------------- | ----- | -------- |
+| 1   | Place Charles Béraudier, Lyon            | 4 959 | 138      |
+| 2   | Place de la Comédie, Lyon                | 4 307 | 145      |
+| 3   | Rue du Dauphiné, Lyon                    | 3 500 | 85       |
+| 4   | Place Bayère, Dardilly                   | 478   | 17       |
+| 5   | Place de la Mairie, Saint-Martin-en-Haut | 192   | 7        |
 
-=> Nous retiendrons que : 
+=> Nous retiendrons que :
+
 - Place Charles Béraudier, Lyon
 - Place de la Mairie, Saint-Martin-en-Haut
 
@@ -648,17 +651,17 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 #### Source OSM (ms)
 
-| Adresse | POIs | Charlotte moy. | Magali moy. | Écart |
-| --- | --- | --- | --- | --- |
-| Place Charles Béraudier, Lyon | 4 959 | 8 971 | 1 376 | 6.5x plus |
-| Place de la Mairie, Saint-Martin-en-Haut | 192 | 7 566 | 864 | 8.8x plus |
+| Adresse                                  | POIs  | Charlotte moy. | Magali moy. | Écart     |
+| ---------------------------------------- | ----- | -------------- | ----------- | --------- |
+| Place Charles Béraudier, Lyon            | 4 959 | 8 971          | 1 376       | 6.5x plus |
+| Place de la Mairie, Saint-Martin-en-Haut | 192   | 7 566          | 864         | 8.8x plus |
 
 #### Source cache SQL (ms)
 
-| Adresse | Charlotte moy. | Magali moy. | Écart |
-| --- | --- | --- | --- |
-| Place Charles Béraudier, Lyon | 503 | 835 | 1.7x moins |
-| Place de la Mairie, Saint-Martin-en-Haut | 118 | 210 | 1.8x moins |
+| Adresse                                  | Charlotte moy. | Magali moy. | Écart      |
+| ---------------------------------------- | -------------- | ----------- | ---------- |
+| Place Charles Béraudier, Lyon            | 503            | 835         | 1.7x moins |
+| Place de la Mairie, Saint-Martin-en-Haut | 118            | 210         | 1.8x moins |
 
 **=> Limite :** Dépend fortement de la machine et des influences externes
 
@@ -668,17 +671,17 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 #### Avant optimisation
 
-| Adresse | `findPois` moy. | `findSavedClusters` moy. | Total SQL moy. |
-| --- | --- | --- | --- | 
-| Place Charles Béraudier, Lyon | 158 | 483 | 641 |
-| Place de la Mairie, Saint-Martin-en-Haut | 8 | 26 | 34 |
+| Adresse                                  | `findPois` moy. | `findSavedClusters` moy. | Total SQL moy. |
+| ---------------------------------------- | --------------- | ------------------------ | -------------- |
+| Place Charles Béraudier, Lyon            | 158             | 483                      | 641            |
+| Place de la Mairie, Saint-Martin-en-Haut | 8               | 26                       | 34             |
 
 #### Après optimisation
 
-| Adresse | `findPois` moy. | `findSavedClusters` moy. | Total SQL moy. |
-| --- | --- | --- | --- | 
-| Place Charles Béraudier, Lyon | 205 | 27 | 232 |
-| Place de la Mairie, Saint-Martin-en-Haut | 9 | 1 | 10 |
+| Adresse                                  | `findPois` moy. | `findSavedClusters` moy. | Total SQL moy. |
+| ---------------------------------------- | --------------- | ------------------------ | -------------- |
+| Place Charles Béraudier, Lyon            | 205             | 27                       | 232            |
+| Place de la Mairie, Saint-Martin-en-Haut | 9               | 1                        | 10             |
 
 ---
 
@@ -691,10 +694,10 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 
 **Comparatif : Cache vs OSM**
 
-| Adresse | Front : OSM -> cache | Node : OSM -> cache |
-| --- | --- | --- |
-| Place Charles Béraudier, Lyon |  2.6x + rapide | 3.2x + rapide |
-| Place de la Mairie, Saint-Martin-en-Haut | 4.3x + rapide | 48x + rapide |
+| Adresse                                  | Front : OSM -> cache | Node : OSM -> cache |
+| ---------------------------------------- | -------------------- | ------------------- |
+| Place Charles Béraudier, Lyon            | 2.6x + rapide        | 3.2x + rapide       |
+| Place de la Mairie, Saint-Martin-en-Haut | 4.3x + rapide        | 48x + rapide        |
 
 ---
 
@@ -729,11 +732,9 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 - **Prise en main** : temps d'apprentissage assez long
 - **T-SQL verbeux et exigeant** : requêtes et triggers parfois lourds à écrire/déboguer, `GO` entre les lots DDL, blocs à exécuter séparément, pas de type `ENUM`
 - **Connexion et portabilité** : configuration Node.js plus délicate (paramètres à séparer plutôt qu'une simple URI) et syntaxe très liée à SQL Server
+
     <!--
-    Notes pour l'oral :
-- Insister sur le coût en production dès qu'on sort des éditions gratuites (Developer réservé au dev/test, Express limité à 10 Go et ressources réduites).
-- Partager les galères concrètes de prise en main (Docker, lots GO, paramètres de connexion Node).
-  -->
+    Notes pour l'oral : Insister sur le coût en production dès qu'on sort des éditions gratuites (Developer réservé au dev/test, Express limité à 10 Go et ressources réduites). Partager les galères concrètes de prise en main (Docker, lots GO, paramètres de connexion Node). -->
 
 ---
 
