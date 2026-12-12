@@ -2,7 +2,7 @@
 marp: true
 theme: drivespots
 paginate: true
-title: DriveSpot avec SQL Server
+title: DriveSpots avec SQL Server
 author: Magali MAI & Charlotte MICHALLET-FERRIER
 lang: fr
 header: TP DriveSpots SQL Server – Développement SQL & NoSQL
@@ -205,7 +205,7 @@ Comparatif selon l'OS
 
 ### Utilisation de SQL Server
 
-#### Les différentes éditions de SQL server
+#### Les différentes éditions de SQL Server
 
 (la licence ne dépend pas de la méthode d'installation)
 
@@ -512,7 +512,7 @@ Notes pour l'oral :
 1. Arrondir la latitude et longitude du POI à 3 chiffres après la virgule
 2. Construire une clé stable `latitude:longitude` des arrondis
 3. Ajouter dans un dictionnaire indexé un nouveau cluster s'il n'existe pas encore avec le POI ou dans un cluster déjà existant le POI (clusters uniques sans doublons)
-4. Formater le résultat en ne renvoyant que des clusters regroupant >au 3 catégories de POIs différentes avec leurs POIs
+4. Formater le résultat en ne renvoyant que des clusters regroupant au 3 catégories de POIs différentes avec leurs POIs
 
 #### Le calcul de l'arrondi de la latitude et de la longitude
 
@@ -733,8 +733,8 @@ WHERE i.status = 'TERMINE' AND d.status <> 'TERMINE';
 - **T-SQL verbeux et exigeant** : requêtes et triggers parfois lourds à écrire/déboguer, `GO` entre les lots DDL, blocs à exécuter séparément, pas de type `ENUM`
 - **Connexion et portabilité** : configuration Node.js plus délicate (paramètres à séparer plutôt qu'une simple URI) et syntaxe très liée à SQL Server
 
-    <!--
-    Notes pour l'oral : Insister sur le coût en production dès qu'on sort des éditions gratuites (Developer réservé au dev/test, Express limité à 10 Go et ressources réduites). Partager les galères concrètes de prise en main (Docker, lots GO, paramètres de connexion Node). -->
+          <!--
+          Notes pour l'oral : Insister sur le coût en production dès qu'on sort des éditions gratuites (Developer réservé au dev/test, Express limité à 10 Go et ressources réduites). Partager les galères concrètes de prise en main (Docker, lots GO, paramètres de connexion Node). -->
 
 ---
 
